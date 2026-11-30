@@ -218,5 +218,44 @@
       }
     ],
     "needsSourceInfo": true
+  },
+  {
+    "id": "1-700-marlon-clipping-campaign",
+    "url": "https://contentrewards.com/c/campaigns/73b97c7d-37aa-4ba3-9e2a-be2b93458a2a",
+    "channel": "gaming",
+    "active": true,
+    "brief": "Caption must include #Marlon",
+    "requirements": "Linked rules:\n[https://reachclipping.com/MarlonWHOP]\nREACH\nCampaigns\n/\n$1,700 Marlon Clipping Campaign\nBack to Reach\nLIVE\nA Reach Campaign · Powered by Marlon\n$1,700 MARLON CLIPPING CAMPAIGN\nMIN VIEWS (MVR)\n10,000\nPLATFORMS\nAUDIENCE\nENGLISH SPEAKING\nCREATOR\nMARLON\nJoin Campaign\nJoin Discord\nCAMPAIGN BUDGET\nREFRESH\n$0\n/$1,700\n0.0%\n0\nSUBMISSIONS\n0\nAPPROVED\n0\nTOTAL VIEWS\n$0\nPAID OUT\nEARNINGS\nPer-platform payout rates\nTikTok\n$0.75/1K views\n$7.50\nMin\n$300\nMax\nInstagram\n$0.75/1K views\n$7.50\nMin\n$300\nMax\nYouTube\n$0.75/1K views\n$7.50\nMin\n$300\nMax\nGUIDELINES\nRequirements\nResources\nHOW TO EARN\nGet paid\nAccount creation\nTargeting USA\nRULES\nFinal rules\nREQUIREMENTS\n\nBefore you post your first clip, review these requirements. Videos that don't meet every requirement won't be approved for payout.\n\nContent must be sourced from the Whop Originals x Marlon video linked under \"Resources\".\nSubmitted videos must feature Marlon as the main focus.\nVideos can only be posted on TikTok, Instagram Reels, and YouTube Shorts.\nAudience must be at least 50% native English-speaking countries (USA, CA, AU, UK, NZ).\nYour caption/text overlay must mention Marlon's name.\nYour captions must use the hashtag: #Marlon\nPayouts start once your video hits the Minimum View Requirement (10,000 views) and is approved.\nVideos cannot portray Marlon or WHOP in a negative light.\nViews and engagement cannot be manipulated in any way. (Botting, Reposts, Collab Posts, ETC.)\nLogos of any kind are not allowed.\nEdited content MUST contain Marlon. Videos only featuring Marlon in the intro and not the actual edit will be rejected.\nNo Repetitive/Non Content Matching Thumbnails & Japanese Captions/Descriptions.\nVideos CAN NOT “hate farm”, any videos creating a negative false narrative are subject to rejection and in some cases a ban.\n\nWhat to look for:\n\nFunny moments from Marlon x Whop's YouTube video.\nMemorable quotes from Marlon x Whop's YouTube video.\nOther reactions or memorable moments from Marlon x Whop's YouTube video.\nRESOURCES\nFootage\nGET PAID\n\nAll payouts run through Whop's Content Rewards. Here's the flow from posting to cash-out.\n\nOPEN THE CONTENT REWARDS APP\nYou'll find it inside the Whop Community. This is where you submit your clip links and track approval status.\nVERIFY YOUR WHOP ACCOUNT\nBefore you can be paid, you need to verify your account by connecting your socials. Go to Whop → Settings → Connected Accounts.\nSUBMIT YOUR VIDEO LINKS\nOnce verified, head back to Content Rewards and paste the link to every Marlon clip you've posted. Submit within 30 minutes of posting.\nHIT MVR AND GET APPROVED\nOnce your video crosses the Minimum View Requirement and an approver signs off, your payout queues up automatically.\n\nQuestions? Open a support ticket in the Reach Discord. For Whop-specific issues such as payouts or account verification, contact Whop support.\n\nACCOUNT CREATION\n\nIf you don't already have a relevant clipping page with 100+ followers, we strongly recommend setting up a dedicated Marl",
+    "checklist": "",
+    "featured": "Marlon",
+    "disclosure": "#ad #Marlon",
+    "rates": {
+      "tiktok": {
+        "rate": 0.75,
+        "minPayout": 7.5,
+        "maxPayout": 300
+      },
+      "instagram": {
+        "rate": 0.75,
+        "minPayout": 7.5,
+        "maxPayout": 300
+      },
+      "youtube": {
+        "rate": 0.75,
+        "minPayout": 7.5,
+        "maxPayout": 300
+      }
+    },
+    "sources": [
+      {
+        "id": "MgXKzk8u6ng",
+        "url": "https://www.youtube.com/watch?v=MgXKzk8u6ng",
+        "title": "Inside Marlon's $3,000,000 Social Media Empire",
+        "channel": "Whop Originals",
+        "duration": 0
+      }
+    ],
+    "needsSourceInfo": true,
+    "noEssay": true
   }
 ]
