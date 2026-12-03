@@ -40,8 +40,8 @@ def _ease(u):
 
 
 def push_in(a=1.0, b=1.12, dur=10.0):
-    """Zoom a -> b over dur seconds (sine ease), then hold b."""
-    return lambda t: a + (b - a) * _ease(t / dur)
+    """Zoom a -> b over dur seconds (sine ease), then hold b. A zero-length push holds b."""
+    return lambda t: a + (b - a) * (_ease(t / dur) if dur > 0 else 1.0)
 
 
 def punch(times, amount=1.15, attack=0.06, release=0.35):

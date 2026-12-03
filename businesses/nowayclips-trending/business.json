@@ -1293,6 +1293,12 @@
           "default": 0
         },
         {
+          "key": "minFreeSpeech",
+          "label": "Least unused speech a source needs (s, 0 = off)",
+          "type": "number",
+          "default": 20
+        },
+        {
           "key": "blockedRetries",
           "label": "Retries after a YouTube block",
           "type": "number",
@@ -1449,6 +1455,7 @@
         "archive": true,
         "momentsFile": "",
         "maxPerSourcePerDay": 0,
+        "minFreeSpeech": 20,
         "blockedRetries": 3,
         "blockedWaitSeconds": 30,
         "onlyWhen": "",

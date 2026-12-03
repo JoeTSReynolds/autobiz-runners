@@ -66,4 +66,6 @@ fol = F._follow([fr(0, [big, small]), fr(6, [big, small]), fr(12, [big]), fr(24,
 assert [t[0] for t in fol] == [1500, 1500, 1500, 1500, 300], fol  # t=0.4 s held, 0.8 s held, 1.5 s after last match (1.0 s hold) -> largest
 assert F._follow([fr(0, [big, small])], 5, 1920)[0][0] == 1500
 assert F._follow([fr(0, [big, (1500, 300, 80, False)])], 5, 1920)[0][0] == 300  # nobody matches: largest, as without ref
+# a zero-length push-in holds its end zoom instead of dividing by zero (live: a 0 s speaker segment crashed the render)
+assert F.push_in(1.0, 1.2, 0)(0.0) == 1.2 and F.push_in(1.0, 1.2, 0)(1.0) == 1.2
 print("all ok")

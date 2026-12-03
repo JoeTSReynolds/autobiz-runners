@@ -47252,6 +47252,7 @@ function starterModules() {
       field("archive", "Skip videos already downloaded (archive)", "boolean", true),
       field("momentsFile", "Used moments file (state, empty: off)", "string", ""),
       field("maxPerSourcePerDay", "Most clips from one source per 24 h (0 = no cap)", "number", 0),
+      field("minFreeSpeech", "Least unused speech a source needs (s, 0 = off)", "number", 20),
       field("blockedRetries", "Retries after a YouTube block", "number", 3),
       field("blockedWaitSeconds", "First wait after a block (s)", "number", 30),
       field("onlyWhen", "Run only when (key=value or key!=value)", "string", ""),
@@ -49203,6 +49204,8 @@ var DEFAULTS3 = {
   momentsFile: "",
   maxPerSourcePerDay: 0,
   // captions: a source with this many clips in momentsFile in the last 24 h goes to missing (0 = no cap)
+  minFreeSpeech: 20,
+  // captions: seconds of shown speech outside used moments a source needs, or it goes to missing (0 = off)
   // yt-dlp calls: retries after YouTube's bot check or a 429, and the first wait (doubles each retry)
   blockedRetries: 3,
   blockedWaitSeconds: 30,
@@ -49590,7 +49593,7 @@ function hotspotsText({ laughs, entries, transcript, info, duration, window, per
   if (windows.length === 0) return { text: `## No hotspots found: whole transcript
 ${transcript}`, windows: 0, spans: windows };
   const text3 = windows.map((span) => windowText(span, entries.filter((entry) => entry.start >= span.start && entry.start <= span.end).map((entry) => entry.text))).join("");
-  return { text: text3, windows: windows.length };
+  return { text: text3, windows: windows.length, spans: windows };
 }
 var windowText = ({ start, end, labels }, lines) => `${[`## ${start.toFixed(1)}-${end.toFixed(1)}: ${labels.join("; ")}`, ...lines].join("\n")}
 
@@ -49810,6 +49813,7 @@ async function voiceWindows(tools, yt2, { url, embedding, sentences, used, timeo
     return {
       text: kept.map(({ span, inside, own }) => windowText(span, inside.map((s, i) => sentenceLine(s, own[i] ? "" : "(other voice) ").text))).join(""),
       windows: kept.length,
+      spans: kept.map(({ span }) => span),
       other: kept.flatMap(({ inside, own }) => inside.filter((_, i) => !own[i]).map((s) => [s.start, s.end]))
     };
   } finally {
@@ -49837,7 +49841,8 @@ var captions = async (job, config, tools, outputKey) => {
   const momentsName = momentsFile(config);
   const cap = count(config, "maxPerSourcePerDay", false, true);
   const rejected = rejectedSources(job);
-  const missing = () => ({ output: { ...job, rejectedSources: [...rejected, id] }, port: "missing" });
+  const minFree = count(config, "minFreeSpeech");
+  const missing = (why) => ({ output: { ...job, rejectedSources: [...rejected, id], rejectReason: `${id}: ${why}` }, port: "missing" });
   const drive = isDrive(url);
   const twitch = isTwitch(url);
   let extra = [];
@@ -49845,7 +49850,7 @@ var captions = async (job, config, tools, outputKey) => {
   const channel = fromChannel ? YT_CHANNEL.exec(url)[1] : "";
   if (fromChannel) {
     const video = await channelVideo(yt2, `https://www.youtube.com/${channel}`, rejected, timeout);
-    if (!video) return missing();
+    if (!video) return missing("channel has no usable finished stream");
     job = { ...job, source: { ...job.source, ...video } };
     ({ id, url, duration: sourceDuration } = sourceOf(job));
   }
@@ -49864,17 +49869,17 @@ var captions = async (job, config, tools, outputKey) => {
       await ffmpegTwice(tools, ["-v", "error", "-y", ...windowed ? ["-ss", String(from), "-copyts"] : [], "-i", url, ...windowed ? ["-to", String(to)] : [], "-map", "0:s:0", "-f", "srt", "captions.srt"], downloadTimeoutMs);
     } catch (error) {
       rethrowStop(error);
-      return missing();
+      return missing("archive subtitles could not be read");
     }
     await tools.writeText("run", `captions.${languages[0]}.json3`, srtToJson3(await tools.readText("run", "captions.srt") ?? ""));
   } else if (twitch) {
     try {
       const found = await twitchCaptions(job, { tools, yt: yt2, language: languages[0], window, rejected, apiMs: timeout, downloadMs: downloadTimeoutMs, whisperMs: count(config, "transcribeTimeoutMs", true) });
-      if (!found) return missing();
+      if (!found) return missing("twitch: no captions found");
       ({ job, id, url, duration: sourceDuration, points: extra } = found);
     } catch (error) {
       if (error instanceof ExecutionCancelled || error instanceof ExecutionLimitFailure && !/^\S+ exceeded its \d+ ms time limit/.test(error.message)) throw error;
-      return missing();
+      return missing(`twitch: ${reason(error).slice(-200)}`);
     }
   } else if (drive) {
     const cacheFile = `transcripts/${id}.json3`;
@@ -49885,16 +49890,16 @@ var captions = async (job, config, tools, outputKey) => {
       await tools.writeText("state", cacheFile, await tools.readText("run", `captions.${languages[0]}.json3`) ?? "");
     } catch (error) {
       if (error instanceof ExecutionCancelled || error instanceof ExecutionLimitFailure && !/^\S+ exceeded its \d+ ms time limit/.test(error.message)) throw error;
-      return missing();
+      return missing(`drive: transcription failed: ${reason(error).slice(-200)}`);
     }
   } else try {
     const infoArgs = !hotspots ? [] : ["--write-info-json", ...commentsToScan > 0 ? ["--write-comments", "--extractor-args", `youtube:max_comments=${commentsToScan},all,0,0;comment_sort=top`] : []];
     await yt2(["--skip-download", "--write-subs", "--write-auto-subs", "--sub-langs", languages.join(","), "--sub-format", "json3", ...infoArgs, "-o", "captions", "--no-warnings", "--", url], timeout);
   } catch (error) {
     if (error instanceof ExecutionCancelled) throw error;
-    if (!isBlock(error)) return missing();
+    if (!isBlock(error)) return missing(`yt-dlp: ${reason(error).slice(-200)}`);
     const refused = `YouTube refused the captions request (bot check or rate limit): ${error.message.slice(-300)}`;
-    if (fromChannel || (sourceDuration ?? 0) > downloadTimeoutMs / 1e3 * 2) return missing();
+    if (fromChannel || (sourceDuration ?? 0) > downloadTimeoutMs / 1e3 * 2) return missing("YouTube refused captions and the source is too long to transcribe");
     try {
       await transcribe();
     } catch (fallback) {
@@ -49911,41 +49916,50 @@ var captions = async (job, config, tools, outputKey) => {
       await transcribe();
     } catch (fallback) {
       if (fallback instanceof ExecutionCancelled || fallback instanceof ExecutionLimitFailure) throw fallback;
-      return missing();
+      return missing(`transcription failed: ${reason(fallback).slice(-200)}`);
     }
   }
   for (const language of languages) {
     const json2 = await tools.readText("run", `captions.${language}.json3`);
     const lines = parseCaptions(json2);
     if (lines.length === 0) continue;
-    if (drive && lines.at(-1).end < 180) return missing();
+    if (drive && lines.at(-1).end < 180) return missing("drive file under 3 minutes of speech");
     const [sentences, laughs] = [sentencesOf(lines), laughTimes(json2)];
     await tools.writeText("run", WORDS_FILE, JSON.stringify({ lines, sentences, laughs }));
     const entries = unit === "sentence" ? sentences.map((sentence) => sentenceLine(sentence)) : lines.map(transcriptLine);
     const transcript = entries.filter((entry) => !fromChannel || entry.start <= CHANNEL_TRANSCRIPT_SECONDS).map((entry) => entry.text).join("\n");
     await tools.writeText("run", TRANSCRIPT_FILE, transcript);
     const history = momentsName ? await readMoments(tools, momentsName) : [];
-    if (cap > 0 && new Set(history.filter((m) => m.source === id && Date.now() - Date.parse(m.at) < 864e5).map((m) => m.at)).size >= cap) return missing();
+    if (cap > 0 && new Set(history.filter((m) => m.source === id && Date.now() - Date.parse(m.at) < 864e5).map((m) => m.at)).size >= cap) return missing(`already clipped ${cap} times today`);
     const usedMoments = momentsName ? { usedMoments: history.filter((m) => m.source === id).map(({ start, end }) => ({ start, end })).sort((a, b) => a.start - b.start) } : {};
     const output2 = { ...job, ...usedMoments, [outputKey]: { file: TRANSCRIPT_FILE, wordsFile: WORDS_FILE, language } };
+    const thin = (spans) => {
+      if (minFree <= 0 || archive) return void 0;
+      const free = sentences.filter((s) => (!fromChannel || s.start <= CHANNEL_TRANSCRIPT_SECONDS) && (!spans || spans.some((w) => s.start >= w.start && s.start <= w.end)) && !(usedMoments.usedMoments ?? []).some((m) => Math.min(m.end, s.end) - Math.max(m.start, s.start) > 0.5 * Math.min(m.end - m.start, s.end - s.start))).reduce((n, s) => n + s.end - s.start, 0);
+      return free < minFree ? missing(`only ${Math.round(free)} s of unused speech`) : void 0;
+    };
     let shown;
     let voice = {};
     if (voiceCheck && fromChannel) {
       const embedding = await voiceReference(tools, yt2, channel, downloadTimeoutMs);
       const checked = embedding && await voiceWindows(tools, yt2, { url, embedding, sentences, used: usedMoments.usedMoments ?? [], timeoutMs: downloadTimeoutMs });
-      if (!checked) return missing();
+      if (!checked) return missing("no stretch where the streamer talks");
       shown = checked;
       voice = { voice: { other: checked.other } };
     } else {
-      if (!hotspots) return { output: output2, port: "next" };
-      const info = await readInfo(tools);
-      shown = hotspotsText({ laughs, entries, transcript, info, duration: typeof info.duration === "number" ? info.duration : sourceDuration ?? Infinity, window, perKind, extra: fromChannel ? [...extra, ...livelyPoints(entries, usedMoments.usedMoments ?? [])] : extra });
+      if (!hotspots) return thin() ?? { output: output2, port: "next" };
+      const info2 = await readInfo(tools);
+      shown = hotspotsText({ laughs, entries, transcript, info: info2, duration: typeof info2.duration === "number" ? info2.duration : sourceDuration ?? Infinity, window, perKind, extra: fromChannel ? [...extra, ...livelyPoints(entries, usedMoments.usedMoments ?? [])] : extra });
     }
+    const sparse = thin(shown.windows > 0 ? shown.spans : void 0);
+    if (sparse) return sparse;
     await tools.writeText("run", HOTSPOTS_FILE, shown.text);
     if (fromChannel && shown.windows > 0) await tools.writeText("run", TRANSCRIPT_FILE, shown.text);
     return { output: { ...output2, ...voice, hotspots: { file: HOTSPOTS_FILE, windows: shown.windows } }, port: "next" };
   }
-  return missing();
+  const info = await readInfo(tools);
+  const listed = languages.find((language) => [info.automatic_captions, info.subtitles].some((tracks) => isObject4(tracks) && language in tracks));
+  return missing(listed ? `${listed} captions listed but not downloaded` : `no ${languages.join(",")} captions`);
 };
 async function probe(tools, file, timeoutMs) {
   let length3;
@@ -50033,7 +50047,7 @@ var sections = async (job, config, tools, outputKey) => {
   const realStarts = /* @__PURE__ */ new Map();
   const fileOf = (id, from) => `${groups.get(id).prefix}${from.toFixed(3)}.mp4`;
   for (const { source: { id, url }, prefix, downloads } of groups.values()) {
-    const throttled = () => ({ output: { ...job, rejectedSources: [...rejectedSources(job), id] }, port: "missing" });
+    const throttled = () => ({ output: { ...job, rejectedSources: [...rejectedSources(job), id], rejectReason: `${id}: download hit yt-dlp's time limit` }, port: "missing" });
     if (isTwitch(url)) {
       for (const [from, to] of downloads) realStarts.set(`${prefix}${from.toFixed(3)}.mp4`, await twitchCut(tools, yt2, url, maxHeight, from, to, `${prefix}${from.toFixed(3)}`, timeoutMs));
       continue;
@@ -50544,8 +50558,8 @@ function validatePlan(plan, knownSounds, { hook = true } = {}) {
   const roles = clips.map((c) => c.role);
   const beats = roles.filter((role) => role === "beat").length;
   const expected = [...hook ? ["hook"] : [], "intro", ...Array(beats).fill("beat"), "payoff"];
-  if (beats < 2 || beats > 4 || roles.join() !== expected.join()) {
-    fail2(`.clips roles must be ${hook ? "hook, " : ""}intro, 2-4 beats, payoff in that order; got ${roles.join()}.`);
+  if (beats < 1 || beats > 4 || roles.join() !== expected.join()) {
+    fail2(`.clips roles must be ${hook ? "hook, " : ""}intro, 1-4 beats, payoff in that order; got ${roles.join()}.`);
   }
   if (rawEffects !== void 0 && rawEffects !== null && !Array.isArray(rawEffects)) fail2(".effects must be a list.");
   if (tone === "serious") {
@@ -51008,7 +51022,7 @@ var FRAME_STICKER_Y = (1920 + FRAME_H) / 2 + 0.3 * STICKER.w;
 var CARD = { size: 1080, y: 420, color: "0xECECEC" };
 var CARD_RECT = { x0: 0, y0: CARD.y, x1: CARD.size, y1: CARD.y + CARD.size };
 var FIT = [`scale=1080:${FRAME_H}:force_original_aspect_ratio=decrease`, `pad=1080:${FRAME_H}:(ow-iw)/2:(oh-ih)/2`, "setsar=1"];
-var BLUR_BG = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24,eq=brightness=-0.25";
+var BLUR_BG = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24,eq=brightness=-0.25,setsar=1";
 var EXIT = 0.2;
 var GREEN = "colorchannelmixer=rr=0.55:gg=1.25:bb=0.55:gb=0.1";
 var RED = "colorchannelmixer=rr=1.35:gg=0.45:bb=0.45:rg=0.1";

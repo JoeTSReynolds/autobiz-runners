@@ -58,7 +58,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: tools-playwright-${{ hashFiles('runner/package.json') }}-${{ runner.os }}
       - name: Install tools
-        timeout-minutes: 10
+        timeout-minutes: 25
         run: |
           a="$HOME/.cache/autobiz/apt"
           mkdir -p "$a/archives/partial" "$a/lists/partial"

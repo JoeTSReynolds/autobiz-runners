@@ -1210,6 +1210,12 @@
           "default": 3600000
         },
         {
+          "key": "voiceCheck",
+          "label": "Check the streamer voice (channel sources, needs hotspots)",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "padding",
           "label": "Section padding (s)",
           "type": "number",
@@ -1274,6 +1280,18 @@
           "label": "Used moments file (state, empty: off)",
           "type": "string",
           "default": ""
+        },
+        {
+          "key": "maxPerSourcePerDay",
+          "label": "Most clips from one source per 24 h (0 = no cap)",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "key": "minFreeSpeech",
+          "label": "Least unused speech a source needs (s, 0 = off)",
+          "type": "number",
+          "default": 20
         },
         {
           "key": "blockedRetries",
@@ -1419,6 +1437,7 @@
         "transcriptUnit": "line",
         "transcribeUpTo": 0,
         "transcribeTimeoutMs": 3600000,
+        "voiceCheck": false,
         "padding": 2,
         "maxHeight": 1080,
         "minMoment": 5,
@@ -1430,6 +1449,8 @@
         "payoffTail": 15,
         "archive": true,
         "momentsFile": "",
+        "maxPerSourcePerDay": 0,
+        "minFreeSpeech": 20,
         "blockedRetries": 3,
         "blockedWaitSeconds": 30,
         "onlyWhen": "",
