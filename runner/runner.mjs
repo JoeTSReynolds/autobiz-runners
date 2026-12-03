@@ -9488,11 +9488,11 @@ var require_safe_stable_stringify = __commonJS({
       }
       return value === void 0 ? Infinity : value;
     }
-    function getItemCount(number) {
-      if (number === 1) {
+    function getItemCount(number2) {
+      if (number2 === 1) {
         return "1 item";
       }
-      return `${number} items`;
+      return `${number2} items`;
     }
     function getUniqueReplacerSet(replacerArray) {
       const replacerSet = /* @__PURE__ */ new Set();
@@ -9520,8 +9520,8 @@ var require_safe_stable_stringify = __commonJS({
     }
     function configure(options) {
       options = { ...options };
-      const fail5 = getStrictOption(options);
-      if (fail5) {
+      const fail7 = getStrictOption(options);
+      if (fail7) {
         if (options.bigint === void 0) {
           options.bigint = false;
         }
@@ -9632,7 +9632,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value) ? String(value) : fail5 ? fail5(value) : "null";
+            return isFinite(value) ? String(value) : fail7 ? fail7(value) : "null";
           case "boolean":
             return value === true ? "true" : "false";
           case "undefined":
@@ -9643,7 +9643,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail5 ? fail5(value) : void 0;
+            return fail7 ? fail7(value) : void 0;
         }
       }
       function stringifyArrayReplacer(key, value, stack, replacer, spacer, indentation) {
@@ -9723,7 +9723,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value) ? String(value) : fail5 ? fail5(value) : "null";
+            return isFinite(value) ? String(value) : fail7 ? fail7(value) : "null";
           case "boolean":
             return value === true ? "true" : "false";
           case "undefined":
@@ -9734,7 +9734,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail5 ? fail5(value) : void 0;
+            return fail7 ? fail7(value) : void 0;
         }
       }
       function stringifyIndent(key, value, stack, spacer, indentation) {
@@ -9835,7 +9835,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value) ? String(value) : fail5 ? fail5(value) : "null";
+            return isFinite(value) ? String(value) : fail7 ? fail7(value) : "null";
           case "boolean":
             return value === true ? "true" : "false";
           case "undefined":
@@ -9846,7 +9846,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail5 ? fail5(value) : void 0;
+            return fail7 ? fail7(value) : void 0;
         }
       }
       function stringifySimple(key, value, stack) {
@@ -9931,7 +9931,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value) ? String(value) : fail5 ? fail5(value) : "null";
+            return isFinite(value) ? String(value) : fail7 ? fail7(value) : "null";
           case "boolean":
             return value === true ? "true" : "false";
           case "undefined":
@@ -9942,7 +9942,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail5 ? fail5(value) : void 0;
+            return fail7 ? fail7(value) : void 0;
         }
       }
       function stringify2(value, replacer, space) {
@@ -10209,8 +10209,8 @@ var require_pino = __commonJS({
         bindings(bindings) {
           return bindings;
         },
-        level(label, number) {
-          return { level: number };
+        level(label, number2) {
+          return { level: number2 };
         }
       }),
       hooks: {
@@ -13484,13 +13484,13 @@ var require_context = __commonJS({
       this.server = server;
     }
     function defaultSchemaErrorFormatter(errors, dataVar) {
-      let text3 = "";
+      let text4 = "";
       const separator = ", ";
       for (let i = 0; i !== errors.length; ++i) {
         const e = errors[i];
-        text3 += dataVar + (e.instancePath || "") + " " + e.message + separator;
+        text4 += dataVar + (e.instancePath || "") + " " + e.message + separator;
       }
-      return new Error(text3.slice(0, -separator.length));
+      return new Error(text4.slice(0, -separator.length));
     }
     module.exports = Context;
   }
@@ -13503,20 +13503,20 @@ var require_secure_json_parse = __commonJS({
     var hasBuffer = typeof Buffer !== "undefined";
     var suspectProtoRx = /"(?:_|\\u005[Ff])(?:_|\\u005[Ff])(?:p|\\u0070)(?:r|\\u0072)(?:o|\\u006[Ff])(?:t|\\u0074)(?:o|\\u006[Ff])(?:_|\\u005[Ff])(?:_|\\u005[Ff])"\s*:/;
     var suspectConstructorRx = /"(?:c|\\u0063)(?:o|\\u006[Ff])(?:n|\\u006[Ee])(?:s|\\u0073)(?:t|\\u0074)(?:r|\\u0072)(?:u|\\u0075)(?:c|\\u0063)(?:t|\\u0074)(?:o|\\u006[Ff])(?:r|\\u0072)"\s*:/;
-    function _parse(text3, reviver, options) {
+    function _parse(text4, reviver, options) {
       if (options == null) {
         if (reviver !== null && typeof reviver === "object") {
           options = reviver;
           reviver = void 0;
         }
       }
-      if (hasBuffer && Buffer.isBuffer(text3)) {
-        text3 = text3.toString();
+      if (hasBuffer && Buffer.isBuffer(text4)) {
+        text4 = text4.toString();
       }
-      if (text3 && text3.charCodeAt(0) === 65279) {
-        text3 = text3.slice(1);
+      if (text4 && text4.charCodeAt(0) === 65279) {
+        text4 = text4.slice(1);
       }
-      const obj = JSON.parse(text3, reviver);
+      const obj = JSON.parse(text4, reviver);
       if (obj === null || typeof obj !== "object") {
         return obj;
       }
@@ -13526,15 +13526,15 @@ var require_secure_json_parse = __commonJS({
         return obj;
       }
       if (protoAction !== "ignore" && constructorAction !== "ignore") {
-        if (suspectProtoRx.test(text3) === false && suspectConstructorRx.test(text3) === false) {
+        if (suspectProtoRx.test(text4) === false && suspectConstructorRx.test(text4) === false) {
           return obj;
         }
       } else if (protoAction !== "ignore" && constructorAction === "ignore") {
-        if (suspectProtoRx.test(text3) === false) {
+        if (suspectProtoRx.test(text4) === false) {
           return obj;
         }
       } else {
-        if (suspectConstructorRx.test(text3) === false) {
+        if (suspectConstructorRx.test(text4) === false) {
           return obj;
         }
       }
@@ -13572,20 +13572,20 @@ var require_secure_json_parse = __commonJS({
       }
       return obj;
     }
-    function parse2(text3, reviver, options) {
+    function parse2(text4, reviver, options) {
       const { stackTraceLimit } = Error;
       Error.stackTraceLimit = 0;
       try {
-        return _parse(text3, reviver, options);
+        return _parse(text4, reviver, options);
       } finally {
         Error.stackTraceLimit = stackTraceLimit;
       }
     }
-    function safeParse(text3, reviver) {
+    function safeParse(text4, reviver) {
       const { stackTraceLimit } = Error;
       Error.stackTraceLimit = 0;
       try {
-        return _parse(text3, reviver, { safe: true });
+        return _parse(text4, reviver, { safe: true });
       } catch {
         return void 0;
       } finally {
@@ -18544,7 +18544,7 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text3, msg) => text3 + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text4, msg) => text4 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -22295,8 +22295,8 @@ var require_parse = __commonJS({
           const vts = (0, util_1.useFunc)(gen, timestamp_1.default);
           const { allowDate, parseDate } = self.opts;
           const notValid = allowDate ? (0, codegen_1._)`!${vts}(${data}, true)` : (0, codegen_1._)`!${vts}(${data})`;
-          const fail5 = parseDate ? (0, codegen_1.or)(notValid, (0, codegen_1._)`(${data} = new Date(${data}), false)`, (0, codegen_1._)`isNaN(${data}.valueOf())`) : notValid;
-          gen.if(fail5, () => parsingError(cxt, (0, codegen_1.str)`invalid timestamp`));
+          const fail7 = parseDate ? (0, codegen_1.or)(notValid, (0, codegen_1._)`(${data} = new Date(${data}), false)`, (0, codegen_1._)`isNaN(${data}.valueOf())`) : notValid;
+          gen.if(fail7, () => parsingError(cxt, (0, codegen_1.str)`invalid timestamp`));
           break;
         }
         case "float32":
@@ -22342,10 +22342,10 @@ var require_parse = __commonJS({
       skipWhitespace(cxt);
       gen.if((0, codegen_1._)`"-0123456789".indexOf(${jsonSlice(1)}) < 0`, () => jsonSyntaxError(cxt), () => parseWith(cxt, parseJson_1.parseJsonNumber, maxDigits));
     }
-    function parseBooleanToken(bool, fail5) {
+    function parseBooleanToken(bool, fail7) {
       return (cxt) => {
         const { gen, data } = cxt;
-        tryParseToken(cxt, `${bool}`, () => fail5(cxt), () => gen.assign(data, bool));
+        tryParseToken(cxt, `${bool}`, () => fail7(cxt), () => gen.assign(data, bool));
       };
     }
     function parseRef(cxt) {
@@ -22378,14 +22378,14 @@ var require_parse = __commonJS({
     function parseToken4(cxt, tok) {
       tryParseToken(cxt, tok, jsonSyntaxError);
     }
-    function tryParseToken(cxt, tok, fail5, success2) {
+    function tryParseToken(cxt, tok, fail7, success2) {
       const { gen } = cxt;
       const n = tok.length;
       skipWhitespace(cxt);
       gen.if((0, codegen_1._)`${jsonSlice(n)} === ${tok}`, () => {
         gen.add(names_1.default.jsonPos, n);
         success2 === null || success2 === void 0 ? void 0 : success2(cxt);
-      }, () => fail5(cxt));
+      }, () => fail7(cxt));
     }
     function skipWhitespace({ gen, char: c }) {
       gen.code((0, codegen_1._)`while((${c}=${names_1.default.json}[${names_1.default.jsonPos}],${c}===" "||${c}==="\\n"||${c}==="\\r"||${c}==="\\t"))${names_1.default.jsonPos}++;`);
@@ -32682,19 +32682,19 @@ var require_sets_lookup = __commonJS({
     var Sets = __importStar(require_sets());
     var types_1 = require_types4();
     function setToLookup(tokens) {
-      let lookup4 = {};
+      let lookup5 = {};
       let len = 0;
       for (const token of tokens) {
         if (token.type === types_1.types.CHAR) {
-          lookup4[token.value] = true;
+          lookup5[token.value] = true;
         }
         if (token.type === types_1.types.RANGE) {
-          lookup4[`${token.from}-${token.to}`] = true;
+          lookup5[`${token.from}-${token.to}`] = true;
         }
         len += 1;
       }
       return {
-        lookup: () => Object.assign({}, lookup4),
+        lookup: () => Object.assign({}, lookup5),
         len
       };
     }
@@ -32740,11 +32740,11 @@ var require_write_set_tokens = __commonJS({
       return charCode === 94 ? "\\^" : charCode === 92 ? "\\\\" : charCode === 93 ? "\\]" : charCode === 45 ? "\\-" : String.fromCharCode(charCode);
     }
     exports.setChar = setChar;
-    function isSameSet(set, { lookup: lookup4, len }) {
+    function isSameSet(set, { lookup: lookup5, len }) {
       if (len !== set.length) {
         return false;
       }
-      const map = lookup4();
+      const map = lookup5();
       for (const elem of set) {
         if (elem.type === types_1.types.SET) {
           return false;
@@ -34315,7 +34315,7 @@ var require_find_my_way = __commonJS({
       const newRoutes = this.routes.filter(predicate);
       this._rebuild(newRoutes);
     };
-    Router.prototype.lookup = function lookup4(req, res, ctx, done) {
+    Router.prototype.lookup = function lookup5(req, res, ctx, done) {
       if (typeof ctx === "function") {
         done = ctx;
         ctx = void 0;
@@ -41500,15 +41500,15 @@ var require_dist5 = __commonJS({
     var RGX = /^(-?(?:\d+)?\.?\d+) *(m(?:illiseconds?|s(?:ecs?)?))?(s(?:ec(?:onds?|s)?)?)?(m(?:in(?:utes?|s)?)?)?(h(?:ours?|rs?)?)?(d(?:ays?)?)?(w(?:eeks?|ks?)?)?(y(?:ears?|rs?)?)?$/;
     var SEC = 1e3;
     var MIN = SEC * 60;
-    var HOUR = MIN * 60;
-    var DAY = HOUR * 24;
+    var HOUR2 = MIN * 60;
+    var DAY = HOUR2 * 24;
     var YEAR = DAY * 365.25;
     function parse2(val) {
       var num6, arr = val.toLowerCase().match(RGX);
       if (arr != null && (num6 = parseFloat(arr[1]))) {
         if (arr[3] != null) return num6 * SEC;
         if (arr[4] != null) return num6 * MIN;
-        if (arr[5] != null) return num6 * HOUR;
+        if (arr[5] != null) return num6 * HOUR2;
         if (arr[6] != null) return num6 * DAY;
         if (arr[7] != null) return num6 * DAY * 7;
         if (arr[8] != null) return num6 * YEAR;
@@ -41523,8 +41523,8 @@ var require_dist5 = __commonJS({
       var pfx = num6 < 0 ? "-" : "", abs = num6 < 0 ? -num6 : num6;
       if (abs < SEC) return num6 + (long ? " ms" : "ms");
       if (abs < MIN) return fmt(abs / SEC, pfx, "second", long);
-      if (abs < HOUR) return fmt(abs / MIN, pfx, "minute", long);
-      if (abs < DAY) return fmt(abs / HOUR, pfx, "hour", long);
+      if (abs < HOUR2) return fmt(abs / MIN, pfx, "minute", long);
+      if (abs < DAY) return fmt(abs / HOUR2, pfx, "hour", long);
       if (abs < YEAR) return fmt(abs / DAY, pfx, "day", long);
       return fmt(abs / YEAR, pfx, "year", long);
     }
@@ -44573,7 +44573,9 @@ var schema_default = {
             "thumbnail",
             "youtube-publish",
             "instagram-publish",
-            "shorts"
+            "shorts",
+            "text-check",
+            "title-pick"
           ]
         },
         version: {
@@ -44662,7 +44664,9 @@ var schema_default = {
             "thumbnail",
             "youtube-publish",
             "instagram-publish",
-            "shorts"
+            "shorts",
+            "text-check",
+            "title-pick"
           ]
         },
         version: {
@@ -45011,7 +45015,9 @@ var schema_default = {
               "thumbnail",
               "youtube-publish",
               "instagram-publish",
-              "shorts"
+              "shorts",
+              "text-check",
+              "title-pick"
             ]
           }
         },
@@ -45158,7 +45164,9 @@ var schema_default = {
             "thumbnail",
             "youtube-publish",
             "instagram-publish",
-            "shorts"
+            "shorts",
+            "text-check",
+            "title-pick"
           ]
         },
         version: {
@@ -45304,7 +45312,9 @@ var schema_default = {
             "thumbnail",
             "youtube-publish",
             "instagram-publish",
-            "shorts"
+            "shorts",
+            "text-check",
+            "title-pick"
           ]
         },
         version: {
@@ -45951,7 +45961,9 @@ var schema_default = {
             "thumbnail",
             "youtube-publish",
             "instagram-publish",
-            "shorts"
+            "shorts",
+            "text-check",
+            "title-pick"
           ]
         },
         cursor: {
@@ -47365,7 +47377,27 @@ function starterModules() {
       field("elevenVoice", "ElevenLabs voice id (empty = engine default)", "string", ""),
       field("render", "Render the video", "boolean", true),
       field("timeoutMs", "Time limit (ms)", "number", 18e5)
-    ], ["next", "invalid", "missing"])
+    ], ["next", "invalid", "missing"]),
+    seeded("text-check", "Text check", "Refuses agent-written text that matches banned patterns: the reasons go on the job as agentErrors and the job leaves by invalid.", [
+      field("fields", "Fields (dotted job paths)", "json", ["meta.title", "meta.description"]),
+      field("rules", "Rules ({ pattern: regex source, message })", "json", [])
+    ], ["next", "invalid"]),
+    seeded("title-pick", "Title style pick", "Picks a title style from the options, weighted by how this channel's past titles of each style performed, and adds it and the numbers behind it to the job.", [
+      field("channelHandle", "Channel handle", "string", ""),
+      field("options", 'Options ("name: instruction")', "json", [
+        'says: Quote the speaker with the word "says", e.g. "<Name> says <the claim>".',
+        "question: Ask the question the viewer wants answered, ending with a question mark.",
+        "statement: State what happened in one plain sentence, no question and no quote.",
+        "cutoff: Start a quote or sentence and cut it off with an ellipsis so the viewer must watch for the end."
+      ]),
+      field("recent", "Recent uploads to read", "number", 60),
+      field("minAgeHours", "Ignore uploads younger than (hours)", "number", 36),
+      field("flopViews", "Views that count as pushed", "number", 100),
+      field("minSamples", "Fewest titles a style needs", "number", 5),
+      field("explore", "Chance of a random pick (0-1)", "number", 0.2),
+      field("outputKey", "Output key", "string", "titleStyle"),
+      field("statsKey", "Stats key", "string", "titleStats")
+    ], ["next"])
   ];
 }
 function starterWorkflow() {
@@ -47574,8 +47606,8 @@ function createConfiguredAgent(env = process.env) {
   const requestUrl = `${endpoint.toString().replace(/\/$/, "")}/chat/completions`;
   return async (prompt, input, config, images) => {
     if (wantsWebSearch(config)) throw new Error("Web search needs the Claude CLI provider (AGENT_CLI=claude).");
-    const text3 = agentText(prompt, input, config);
-    const content = images?.length ? [{ type: "text", text: text3 }, ...await Promise.all(images.map(imagePart))] : text3;
+    const text4 = agentText(prompt, input, config);
+    const content = images?.length ? [{ type: "text", text: text4 }, ...await Promise.all(images.map(imagePart))] : text4;
     const requestBody = JSON.stringify({ model: modelFor(config, model), messages: [{ role: "user", content }] });
     if (Buffer.byteLength(requestBody) > requestLimitBytes) throw new Error("Agent provider request exceeds the 1 MiB payload limit.");
     const controller = new AbortController();
@@ -48931,28 +48963,28 @@ async function fileTexts(value, keys, tools) {
     return [key, texts[i]];
   }));
 }
-function leadingJson(text3) {
-  if (text3[0] !== "{" && text3[0] !== "[") return text3;
+function leadingJson(text4) {
+  if (text4[0] !== "{" && text4[0] !== "[") return text4;
   let depth = 0;
   let quoted = false;
-  for (let i = 0; i < text3.length; i++) {
-    const c = text3[i];
+  for (let i = 0; i < text4.length; i++) {
+    const c = text4[i];
     if (quoted) {
       if (c === "\\") i++;
       else if (c === '"') quoted = false;
     } else if (c === '"') quoted = true;
     else if (c === "{" || c === "[") depth++;
-    else if ((c === "}" || c === "]") && --depth === 0) return text3.slice(0, i + 1);
+    else if ((c === "}" || c === "]") && --depth === 0) return text4.slice(0, i + 1);
   }
-  return text3;
+  return text4;
 }
 function parseReply(reply, requiredKeys) {
   if (typeof reply !== "string") return { reason: "Agent reply is not text; expected JSON." };
-  const text3 = reply.trim();
-  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```/i.exec(text3);
+  const text4 = reply.trim();
+  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```/i.exec(text4);
   let value;
   try {
-    value = JSON.parse(fenced ? fenced[1] : leadingJson(text3));
+    value = JSON.parse(fenced ? fenced[1] : leadingJson(text4));
   } catch (error) {
     return { reason: `Agent reply is not valid JSON: ${error instanceof Error ? error.message : String(error)}` };
   }
@@ -49577,7 +49609,7 @@ function mergeWindows(points, window, duration) {
 var REACTION = /\b(?:chat|guys|bro|dude|bruh|lmao|oh my god|what the (?:fuck|hell)|holy (?:shit|fuck)|no way|are you (?:serious|kidding)|i swear|i can'?t believe|let'?s go+|fuck|shit)\b/gi;
 function livelyPoints(entries, used, most = 8, minScore = 3) {
   const bins = /* @__PURE__ */ new Map();
-  for (const { start, text: text3 } of entries) bins.set(Math.floor(start / 120), (bins.get(Math.floor(start / 120)) ?? 0) + (text3.match(REACTION)?.length ?? 0));
+  for (const { start, text: text4 } of entries) bins.set(Math.floor(start / 120), (bins.get(Math.floor(start / 120)) ?? 0) + (text4.match(REACTION)?.length ?? 0));
   const kept = [];
   for (const [bin, score] of [...bins].sort((a, b) => b[1] - a[1] || a[0] - b[0])) {
     if (score < minScore || kept.length >= most) break;
@@ -49592,8 +49624,8 @@ function hotspotsText({ laughs, entries, transcript, info, duration, window, per
   const windows = mergeWindows(points, window, duration);
   if (windows.length === 0) return { text: `## No hotspots found: whole transcript
 ${transcript}`, windows: 0, spans: windows };
-  const text3 = windows.map((span) => windowText(span, entries.filter((entry) => entry.start >= span.start && entry.start <= span.end).map((entry) => entry.text))).join("");
-  return { text: text3, windows: windows.length, spans: windows };
+  const text4 = windows.map((span) => windowText(span, entries.filter((entry) => entry.start >= span.start && entry.start <= span.end).map((entry) => entry.text))).join("");
+  return { text: text4, windows: windows.length, spans: windows };
 }
 var windowText = ({ start, end, labels }, lines) => `${[`## ${start.toFixed(1)}-${end.toFixed(1)}: ${labels.join("; ")}`, ...lines].join("\n")}
 
@@ -50922,19 +50954,19 @@ var HEADLINE = { x: 540, y: 240, chars: 22, rows: 3 };
 var CAPTION = { x: 540, y: 1056 };
 var BREAK = "\\N";
 var FOREVER = 35999.99;
-var clean = (text3) => text3.replace(/^\s*>>\s*/, "").replace(/\s+/g, " ").trim();
-var escape2 = (text3) => text3.replace(/[\\{}]/g, "\\$&");
-var escapeRows = (text3) => text3.split(BREAK).map(escape2).join(BREAK);
+var clean = (text4) => text4.replace(/^\s*>>\s*/, "").replace(/\s+/g, " ").trim();
+var escape2 = (text4) => text4.replace(/[\\{}]/g, "\\$&");
+var escapeRows = (text4) => text4.split(BREAK).map(escape2).join(BREAK);
 function stamp2(seconds3) {
   const cs = Math.max(0, Math.round(seconds3 * 100));
   const two = (value) => String(value).padStart(2, "0");
   return `${Math.floor(cs / 36e4)}:${two(Math.floor(cs / 6e3) % 60)}:${two(Math.floor(cs / 100) % 60)}.${two(cs % 100)}`;
 }
 function wrap(words2, maxChars, maxRows = Infinity) {
-  const text3 = words2.join(" ");
-  const count2 = Math.min(maxRows, Math.ceil(text3.length / maxChars));
-  if (count2 <= 1) return [text3];
-  const target = text3.length / count2;
+  const text4 = words2.join(" ");
+  const count2 = Math.min(maxRows, Math.ceil(text4.length / maxChars));
+  if (count2 <= 1) return [text4];
+  const target = text4.length / count2;
   const rows = [];
   let row = [];
   for (const word of words2) {
@@ -50952,7 +50984,7 @@ var assColour = (hex) => `&H00${hex.slice(5, 7)}${hex.slice(3, 5)}${hex.slice(1,
 var headlineRows = (headline) => clean(headline) === "" ? [] : wrap(clean(headline).split(" "), HEADLINE.chars, HEADLINE.rows);
 function storyTextAss(headline, captions2, { font, headlineSize, captionSize, outline, headlineDark, headlineFont = "", headlineY = HEADLINE.y, italic = true, captionColor = "#FFFFFF", headlineStyle = "outline" }) {
   const style = (name, size, dark = false, face = font, upright = dark, colour = "&H00FFFFFF") => `Style: ${name},${face},${size},${dark ? "&H00000000,&H00000000" : `${colour},${colour}`},&H00000000,&H00000000,-1,${upright ? 0 : -1},0,0,100,100,0,0,1,${dark ? 0 : outline},0,5,60,60,0,1`;
-  const event = (start, end, name, x, y, text3) => `Dialogue: 0,${stamp2(start)},${stamp2(end)},${name},,0,0,0,,{\\an5\\pos(${x},${y})}${text3}`;
+  const event = (start, end, name, x, y, text4) => `Dialogue: 0,${stamp2(start)},${stamp2(end)},${name},,0,0,0,,{\\an5\\pos(${x},${y})}${text4}`;
   const title = clean(headline);
   return [
     "[Script Info]",
@@ -50970,7 +51002,7 @@ function storyTextAss(headline, captions2, { font, headlineSize, captionSize, ou
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ...title === "" || headlineStyle === "box" ? [] : [event(0, FOREVER, "Head", HEADLINE.x, headlineY, headlineRows(title).map(escape2).join(BREAK))],
     // the box style is the image card (headline-card.ts)
-    ...captions2.map(({ start, end, text: text3 }) => event(start, end, "Cap", CAPTION.x, CAPTION.y, escapeRows(clean(text3)))),
+    ...captions2.map(({ start, end, text: text4 }) => event(start, end, "Cap", CAPTION.x, CAPTION.y, escapeRows(clean(text4)))),
     ""
   ].join("\n");
 }
@@ -51367,10 +51399,10 @@ function particleEvents(story) {
   ].sort((a, b) => a.t - b.t);
 }
 var EDGES = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/su;
-function correctWord(text3, corrections, applied) {
-  const [, lead, core, trail] = EDGES.exec(text3);
+function correctWord(text4, corrections, applied) {
+  const [, lead, core, trail] = EDGES.exec(text4);
   const hit = corrections.find((c) => c.heard.toLowerCase() === core.toLowerCase());
-  if (!hit) return text3;
+  if (!hit) return text4;
   applied?.set(hit, (applied.get(hit) ?? 0) + 1);
   const capital = core.charAt(0) !== core.charAt(0).toLowerCase();
   return lead + (capital ? hit.meant.charAt(0).toUpperCase() + hit.meant.slice(1) : hit.meant) + trail;
@@ -51551,11 +51583,11 @@ async function renderStory(input, settings, tools) {
   const emojis = settleEmojis(timed.emojis.filter((m) => available.get(m.name)), timed.total);
   const done = { ...timed, emojis };
   if (settings.layout === "box") await tools.writeText("run", FILES.particles, particlesAss(particleEvents(done), seed));
-  const text3 = { font: settings.captionFont, headlineSize: settings.headlineSize, captionSize: settings.captionSize, outline: settings.captionOutline, italic: settings.captionItalic, captionColor: settings.captionColor, headlineStyle: settings.headlineStyle, headlineDark: card && cardBackground === "plain", headlineFont: settings.headlineFont, headlineY: card ? 280 : 240 };
+  const text4 = { font: settings.captionFont, headlineSize: settings.headlineSize, captionSize: settings.captionSize, outline: settings.captionOutline, italic: settings.captionItalic, captionColor: settings.captionColor, headlineStyle: settings.headlineStyle, headlineDark: card && cardBackground === "plain", headlineFont: settings.headlineFont, headlineY: card ? 280 : 240 };
   const rows = headlineRows(plan.headline);
   if (settings.headlineStyle === "box" && rows.length > 0) await renderHeadlineCard(rows, { family: settings.headlineFont || settings.captionFont, size: settings.headlineSize, emoji: headEmoji && available.get(headEmoji) ? emojiPath(headEmoji) : "" }, tools, timeoutMs);
   const applied = /* @__PURE__ */ new Map();
-  await tools.writeText("run", FILES.text, storyTextAss(plan.headline, storyCaptions(done, lines, plan.corrections, applied), text3));
+  await tools.writeText("run", FILES.text, storyTextAss(plan.headline, storyCaptions(done, lines, plan.corrections, applied), text4));
   const { transitions, pops } = settings.storySounds ? soundPlan(done, (sound) => library.get(sound).seconds) : { transitions: [], pops: [] };
   const audio = [...transitions, ...pops.filter((pop) => pop !== null)].map((a) => ({ ...a, file: `${sfx}/${library.get(a.sound).file}` }));
   await ffmpeg(finalArgs(done.total, emojis.map((m) => ({ file: emojiPath(m.name), at: m.storyTime, until: m.until })), audio.map((a) => ({ ...a, volume: n3(a.volume * settings.sfxVolume) })), settings.layout, cardBackground, settings.headlineFont === "" && settings.captionFont === "Roboto" ? "" : `${tools.stateDir}/fonts`, hits.filter((h) => available.get(h.name)).map((h) => ({ file: emojiPath(h.name), at: h.at })), settings.headlineStyle === "box" && rows.length > 0 ? seam === void 0 ? { file: CARD_FILE, y: Math.round(settings.headlinePosition * 1920) } : { file: CARD_FILE, y: seam + 16, below: true } : void 0));
@@ -51767,7 +51799,7 @@ function keepSegments(words2, moment, clip, { removePauses, maxPause, maxWordDur
   const inside = (time) => Math.min(Math.max(time - clip.offset, 0), clip.duration);
   return kept.map(({ start, end }) => ({ start: inside(start), end: inside(end) })).filter(({ start, end }) => end - start >= 1e-3);
 }
-var clean2 = (text3) => text3.replace(/^\s*>>\s*/, "").replace(/\s+/g, " ").trim();
+var clean2 = (text4) => text4.replace(/^\s*>>\s*/, "").replace(/\s+/g, " ").trim();
 var output = (time, segments) => segments.reduce((sum2, { start, end }) => sum2 + Math.max(0, Math.min(end, time) - start), 0);
 function remapLines(lines, moment, offset, segments) {
   return lines.filter((line2) => line2.end > moment.start && line2.start < moment.end && clean2(line2.text) !== "").map((line2) => ({ start: output(line2.start - offset, segments), end: output(line2.end - offset, segments), text: line2.text })).filter((line2) => line2.end - line2.start >= MIN_CAPTION);
@@ -51811,7 +51843,7 @@ function stamp3(seconds3) {
 }
 function assText(captions2, settings, headline) {
   const { width, height, captionFont, captionSize, captionOutline, captionPosition, headlinePosition, headlineSize } = settings;
-  const event = ({ start, end, text: text3 }, position, size = "") => `Dialogue: 0,${stamp3(start)},${stamp3(end)},Default,,0,0,0,,{\\an5\\pos(${width / 2},${Math.round(height * position)})${size}}${clean2(text3).replace(/[\\{}]/g, "\\$&")}`;
+  const event = ({ start, end, text: text4 }, position, size = "") => `Dialogue: 0,${stamp3(start)},${stamp3(end)},Default,,0,0,0,,{\\an5\\pos(${width / 2},${Math.round(height * position)})${size}}${clean2(text4).replace(/[\\{}]/g, "\\$&")}`;
   return [
     "[Script Info]",
     "ScriptType: v4.00+",
@@ -51995,8 +52027,8 @@ function arrowPlacement(width, height, focus, radius) {
   return { start, target, scale, angle: desired - ARROW_TIP_ANGLE - ARROW_TILT };
 }
 var titleBorder = (width) => Math.max(5, Math.round(width * 0.012));
-function titleSize(text3, width) {
-  const em = [...text3].reduce((sum2, letter) => sum2 + (ADVANCE[letter] ?? ADVANCE_DEFAULT), 0);
+function titleSize(text4, width) {
+  const em = [...text4].reduce((sum2, letter) => sum2 + (ADVANCE[letter] ?? ADVANCE_DEFAULT), 0);
   let size = Math.round(width * 0.16);
   while (size > 30 && em * size + 2 * titleBorder(width) > width * 0.9) size = Math.max(30, size - 5);
   return size;
@@ -52084,8 +52116,8 @@ function composeGraph(settings, focus, title) {
     );
     last = "withRing";
   }
-  const text3 = title ? `drawtext=fontfile='${settings.font}':textfile=${TITLE_FILE}:expansion=none:fontsize=${titleSize(title, width)}:fontcolor=white:borderw=${titleBorder(width)}:bordercolor=black:x=(w-text_w)/2:y=${Math.round(height * 0.73)}-text_h/2,` : "";
-  parts.push(`[${last}]${text3}format=yuvj420p`);
+  const text4 = title ? `drawtext=fontfile='${settings.font}':textfile=${TITLE_FILE}:expansion=none:fontsize=${titleSize(title, width)}:fontcolor=white:borderw=${titleBorder(width)}:bordercolor=black:x=(w-text_w)/2:y=${Math.round(height * 0.73)}-text_h/2,` : "";
+  parts.push(`[${last}]${text4}format=yuvj420p`);
   return parts.join(";");
 }
 async function compose(job, settings, tools) {
@@ -52171,7 +52203,7 @@ function withTitleHashtags(title, hashtags) {
   if (/#[\p{L}\p{N}_]/u.test(title)) return title;
   return hashtags.slice(0, 2).reduce((t, tag) => `${t} #${tag}`.length <= 100 ? `${t} #${tag}` : t, title);
 }
-var withoutDriveLinks = (text3) => text3.replace(/[ \t]*https?:\/\/(drive|docs)\.google\.com\/\S*/gi, "");
+var withoutDriveLinks = (text4) => text4.replace(/[ \t]*https?:\/\/(drive|docs)\.google\.com\/\S*/gi, "");
 function withHashtags(description, hashtags) {
   if (hashtags.length === 0) return description.slice(0, 5e3);
   const line2 = hashtags.map((tag) => `#${tag}`).join(" ");
@@ -52357,13 +52389,13 @@ function cleanHashtags2(items, max) {
   }
   return [...kept.values()];
 }
-var withoutDriveLinks2 = (text3) => text3.replace(/[ \t]*https?:\/\/(drive|docs)\.google\.com\/\S*/gi, "");
+var withoutDriveLinks2 = (text4) => text4.replace(/[ \t]*https?:\/\/(drive|docs)\.google\.com\/\S*/gi, "");
 function buildCaption(disclosure, at2, preamble, title, description, hashtags) {
   const desc = description.trim().split("\n").filter((line2) => disclosure === "" || line2.trim() !== disclosure).join("\n").trim();
-  const text3 = [title.trim(), desc].filter((part) => part !== "").join("\n\n");
+  const text4 = [title.trim(), desc].filter((part) => part !== "").join("\n\n");
   const tail = hashtags.map((tag) => `#${tag}`).join(" ");
   const reserved = (disclosure === "" ? 0 : disclosure.length + 2) + (tail === "" ? 0 : tail.length + 2);
-  const body = text3.slice(0, Math.max(0, CAPTION_LIMIT - reserved)).trimEnd();
+  const body = text4.slice(0, Math.max(0, CAPTION_LIMIT - reserved)).trimEnd();
   const lead = preamble.slice(0, Math.max(0, CAPTION_LIMIT - reserved - body.length - 2)).trimEnd();
   const parts = at2 === "end" ? [lead, body, tail, disclosure] : [lead, disclosure, body, tail];
   return parts.filter((part) => part !== "").join("\n\n");
@@ -52529,10 +52561,10 @@ function readSettings5(config) {
   if (!whole(timeoutMs, 1, 36e5)) throw new ExecutionFailure("Shorts setting timeoutMs must be a whole number of milliseconds up to 3600000.");
   return { mode, lane, timeoutMs, engine: { hours, minFacts, voice, elevenModel, elevenVoice, render: render2 } };
 }
-function readResult(text3) {
+function readResult(text4) {
   let parsed;
   try {
-    parsed = text3 === void 0 ? void 0 : JSON.parse(text3);
+    parsed = text4 === void 0 ? void 0 : JSON.parse(text4);
   } catch {
   }
   const log = isObject13(parsed) && typeof parsed.log === "string" ? parsed.log : "";
@@ -52561,6 +52593,140 @@ async function execute16({ input, config }, { tools }) {
   return { output: output2, port: result.port };
 }
 
+// modules/text-check/index.ts
+var DEFAULTS9 = { fields: ["meta.title", "meta.description"], rules: [] };
+var isObject14 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var fail3 = (what) => {
+  throw new ExecutionFailure(`Text check: ${what}.`);
+};
+var lookup4 = (job, path) => path.split(".").reduce((value, key) => isObject14(value) ? value[key] : void 0, job);
+function execute17({ input, config }) {
+  const fields = config.fields === void 0 ? DEFAULTS9.fields : config.fields;
+  if (!Array.isArray(fields) || fields.length === 0 || fields.some((field2) => typeof field2 !== "string" || field2 === "")) fail3("setting fields must be a non-empty list of non-empty strings");
+  const list3 = config.rules === void 0 ? DEFAULTS9.rules : config.rules;
+  if (!Array.isArray(list3)) fail3("setting rules must be a list of { pattern, message } objects");
+  const rules = list3.map((rule, index2) => {
+    if (!isObject14(rule) || typeof rule.pattern !== "string" || rule.pattern === "" || typeof rule.message !== "string" || rule.message === "") return fail3(`rule ${index2} needs a non-empty pattern and message`);
+    try {
+      return { regex: new RegExp(rule.pattern, "iu"), message: rule.message };
+    } catch {
+      return fail3(`rule ${index2} has an invalid pattern`);
+    }
+  });
+  if (!isObject14(input)) throw new ExecutionFailure("Text check input must be a plain object (the job).");
+  const errors = [];
+  for (const field2 of fields) {
+    const value = lookup4(input, field2);
+    if (typeof value !== "string") continue;
+    for (const { regex, message: message2 } of rules) {
+      const found = regex.exec(value);
+      if (found) errors.push(`${field2} ${message2} (found "${found[0]}")`);
+    }
+  }
+  if (errors.length > 0) return { output: { ...input, agentErrors: errors }, port: "invalid" };
+  const { agentErrors: _cleared, ...rest } = input;
+  return { output: rest, port: "next" };
+}
+
+// modules/title-pick/index.ts
+var DEFAULTS10 = {
+  channelHandle: "",
+  options: [
+    'says: Quote the speaker with the word "says", e.g. "<Name> says <the claim>".',
+    "question: Ask the question the viewer wants answered, ending with a question mark.",
+    "statement: State what happened in one plain sentence, no question and no quote.",
+    "cutoff: Start a quote or sentence and cut it off with an ellipsis so the viewer must watch for the end."
+  ],
+  recent: 60,
+  minAgeHours: 36,
+  flopViews: 100,
+  minSamples: 5,
+  explore: 0.2,
+  outputKey: "titleStyle",
+  statsKey: "titleStats"
+};
+var isObject15 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var fail4 = (what) => {
+  throw new ExecutionFailure(`Title style pick: ${what}.`);
+};
+var HOUR = 36e5;
+var styleName = (option) => option.split(":")[0].trim().toLowerCase();
+function classifyTitle(title) {
+  if (title.includes("?")) return "question";
+  if (/(…|\.\.\.)$/.test(title.replace(/[\s\p{Extended_Pictographic}‍️'"‘’“”]+$/u, ""))) return "cutoff";
+  if (/\bWHAT\b/.test(title)) return "what";
+  if (/\bsays\b/i.test(title)) return "says";
+  if (/'[^']{3,}'|"[^"]{3,}"|‘[^’]{3,}’|“[^”]{3,}”/.test(title)) return "quote";
+  return "statement";
+}
+var median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+function pickStyle(options, uploads, settings, now, random) {
+  const aged = uploads.filter((upload) => Date.parse(upload.publishedAt) <= now - settings.minAgeHours * HOUR);
+  const styles = options.map((option) => {
+    const name = styleName(option);
+    const views = aged.filter((upload) => classifyTitle(upload.title) === name).map((upload) => upload.views);
+    return views.length === 0 ? { name, n: 0, pushed: null, median: null } : { name, n: views.length, pushed: Math.round(views.filter((v) => v >= settings.flopViews).length / views.length * 100) / 100, median: median(views) };
+  });
+  let index2 = -1;
+  const eligible = styles.map((style, i) => ({ style, i })).filter(({ style }) => style.n >= settings.minSamples);
+  const explored = random() < settings.explore || eligible.length === 0;
+  if (explored) index2 = Math.floor(random() * options.length);
+  else {
+    let best = eligible[0];
+    for (const candidate of eligible) if (candidate.style.pushed > best.style.pushed || candidate.style.pushed === best.style.pushed && candidate.style.median > best.style.median) best = candidate;
+    index2 = best.i;
+  }
+  const byViews = [...aged].sort((a, b) => b.views - a.views);
+  const pair = ({ title, views }) => ({ title, views });
+  return {
+    option: options[index2],
+    stats: { chosen: styles[index2].name, explored, styles, best: byViews.slice(0, 5).map(pair), worst: byViews.slice(-5).reverse().map(pair) }
+  };
+}
+function number(config, key, min, max = Infinity) {
+  const value = config[key] === void 0 ? DEFAULTS10[key] : config[key];
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) fail4(`setting ${key} must be a number from ${min}${max === Infinity ? " up" : ` to ${max}`}`);
+  return value;
+}
+function text3(config, key) {
+  const value = config[key] === void 0 ? DEFAULTS10[key] : config[key];
+  if (typeof value !== "string" || key !== "channelHandle" && value === "") fail4(`setting ${key} must be a${key === "channelHandle" ? "" : " non-empty"} string`);
+  return value;
+}
+async function execute18({ input, config }, capabilities = {}) {
+  const raw = config.options === void 0 ? DEFAULTS10.options : config.options;
+  if (!Array.isArray(raw) || raw.length === 0 || raw.some((option2) => typeof option2 !== "string" || styleName(option2) === "")) fail4('setting options must be a non-empty list of "<name>: <instruction>" strings');
+  const options = raw;
+  const names = options.map(styleName);
+  if (new Set(names).size !== names.length) fail4("setting options must have unique style names");
+  const channelHandle = text3(config, "channelHandle");
+  const outputKey = text3(config, "outputKey");
+  const statsKey = text3(config, "statsKey");
+  const recent = number(config, "recent", 1);
+  const settings = { minAgeHours: number(config, "minAgeHours", 0), flopViews: number(config, "flopViews", 0), minSamples: number(config, "minSamples", 1), explore: number(config, "explore", 0, 1) };
+  if (!isObject15(input)) throw new ExecutionFailure("Title style pick input must be a plain object (the job).");
+  const fallback = (error) => {
+    const index2 = Math.floor(Math.random() * options.length);
+    return { output: { ...input, [outputKey]: options[index2], [statsKey]: { chosen: names[index2], explored: true, error } }, port: "next" };
+  };
+  const recentUploads = capabilities.youtube?.recentUploads;
+  if (channelHandle === "") return fallback("no channelHandle is set");
+  if (!recentUploads) return fallback("the youtube capability has no recentUploads");
+  let uploads;
+  try {
+    uploads = await recentUploads(channelHandle, recent);
+  } catch (error) {
+    if (error instanceof ExecutionCancelled || error instanceof ExecutionLimitFailure) throw error;
+    return fallback(error instanceof Error ? error.message : String(error));
+  }
+  const { option, stats } = pickStyle(options, uploads, settings, Date.now(), Math.random);
+  return { output: { ...input, [outputKey]: option, [statsKey]: stats }, port: "next" };
+}
+
 // services/control-plane/module_registry/index.ts
 var moduleRegistry = deepFreeze({
   start: { execute, capabilities: [] },
@@ -52578,7 +52744,9 @@ var moduleRegistry = deepFreeze({
   thumbnail: { execute: execute13, capabilities: ["tools"] },
   "youtube-publish": { execute: execute14, capabilities: ["youtube", "tools"] },
   "instagram-publish": { execute: execute15, capabilities: ["instagram", "tools"] },
-  shorts: { execute: execute16, capabilities: ["tools"] }
+  shorts: { execute: execute16, capabilities: ["tools"] },
+  "text-check": { execute: execute17, capabilities: [] },
+  "title-pick": { execute: execute18, capabilities: ["youtube"] }
 });
 
 // packages/runtime/src/provider.ts
@@ -52613,7 +52781,7 @@ function boundTools(tools, signal, deadline) {
     stateDir: tools.stateDir,
     ...tools.backOff && { backOff: (ms) => runBounded(tools.backOff(ms), signal, deadline, Infinity) },
     readText: (area, path) => runBounded(tools.readText(area, path), signal, deadline, Infinity),
-    writeText: (area, path, text3) => runBounded(tools.writeText(area, path, text3), signal, deadline, Infinity),
+    writeText: (area, path, text4) => runBounded(tools.writeText(area, path, text4), signal, deadline, Infinity),
     run: (tool, args, options = {}) => {
       const remaining = deadline - Date.now();
       if (remaining <= 0) return Promise.reject(new ExecutionLimitFailure("Workflow execution exceeded its time limit."));
@@ -52628,7 +52796,8 @@ function boundYouTube(youtube, signal, deadline) {
     waitForProcessing: (handle, videoId) => runBounded(youtube.waitForProcessing(handle, videoId), signal, deadline, Infinity),
     setCover: (handle, videoId, image) => runBounded(youtube.setCover(handle, videoId, image), signal, deadline, Infinity),
     setPrivacy: (handle, videoId, privacy) => runBounded(youtube.setPrivacy(handle, videoId, privacy), signal, deadline, Infinity),
-    comment: (handle, videoId, text3) => runBounded(youtube.comment(handle, videoId, text3), signal, deadline, Infinity)
+    comment: (handle, videoId, text4) => runBounded(youtube.comment(handle, videoId, text4), signal, deadline, Infinity),
+    ...youtube.recentUploads && { recentUploads: (handle, count2) => runBounded(youtube.recentUploads(handle, count2), signal, deadline, Infinity) }
   };
 }
 function boundInstagram(instagram, signal, deadline) {
@@ -52652,12 +52821,12 @@ function json(value) {
   }
 }
 var printable = (value) => typeof value === "string" ? value : json(value);
-function shorten(text3, max) {
-  return text3.length > max ? `${text3.slice(0, max - 1)}\u2026` : text3;
+function shorten(text4, max) {
+  return text4.length > max ? `${text4.slice(0, max - 1)}\u2026` : text4;
 }
-var isObject14 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var isObject16 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 function summarizeOutput(input, output2) {
-  if (!isObject14(input) || !isObject14(output2)) return shorten(printable(output2), 300);
+  if (!isObject16(input) || !isObject16(output2)) return shorten(printable(output2), 300);
   const changed = Object.keys(output2).filter((key) => json(output2[key]) !== json(input[key])).map((key) => `${key}=${shorten(json(output2[key]), 120)}`);
   const removed = Object.keys(input).filter((key) => !(key in output2)).map((key) => `${key} removed`);
   return [...changed, ...removed].join(", ") || "no changes";
@@ -53198,12 +53367,12 @@ function createRunTools(options) {
       if (info.size > readLimitBytes) throw new ExecutionFailure(`${JSON.stringify(path)} is larger than the 32 MiB read limit.`);
       return readFile2(file, "utf8");
     },
-    async writeText(area, path, text3) {
+    async writeText(area, path, text4) {
       const file = await locate2(area, path);
       await mkdir(dirname2(file), { recursive: true });
       const temp = join2(dirname2(file), `.tmp-${randomUUID2()}`);
       try {
-        await writeFile(temp, text3, { flag: "wx" });
+        await writeFile(temp, text4, { flag: "wx" });
         await rename(temp, file);
       } catch (error) {
         await rm2(temp, { force: true });
@@ -55545,15 +55714,15 @@ var GraphError = class extends Error {
   code;
   issues;
 };
-function fail3(code, message2, path = "") {
+function fail5(code, message2, path = "") {
   throw new GraphError(code, message2, path ? [{ path, message: message2 }] : []);
 }
 function record(value, path) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) fail3("INVALID_OPERATION", `${path} must be an object.`, path);
+  if (!value || typeof value !== "object" || Array.isArray(value)) fail5("INVALID_OPERATION", `${path} must be an object.`, path);
   return value;
 }
 function nonEmptyString(value, path) {
-  if (typeof value !== "string" || value.length === 0) fail3("INVALID_OPERATION", `${path} must be a non-empty string.`, path);
+  if (typeof value !== "string" || value.length === 0) fail5("INVALID_OPERATION", `${path} must be a non-empty string.`, path);
   return value;
 }
 function outputPortsFor(workflow, modules, elementId) {
@@ -55565,19 +55734,19 @@ function outputPortsFor(workflow, modules, elementId) {
 function validateGraph(workflow, modules) {
   const moduleById = /* @__PURE__ */ new Map();
   for (const module of modules) {
-    if (moduleById.has(module.id)) fail3("DUPLICATE_MODULE_ID", `Duplicate module ID: ${module.id}.`);
+    if (moduleById.has(module.id)) fail5("DUPLICATE_MODULE_ID", `Duplicate module ID: ${module.id}.`);
     moduleById.set(module.id, module);
   }
   const elementIds = /* @__PURE__ */ new Set();
   const elements = [...workflow.nodes, ...workflow.operators ?? []];
   for (const element of elements) {
-    if (!element.id) fail3("INVALID_ELEMENT_ID", "Graph element IDs must not be empty.");
-    if (elementIds.has(element.id)) fail3("DUPLICATE_ELEMENT_ID", `Duplicate graph element ID: ${element.id}.`);
+    if (!element.id) fail5("INVALID_ELEMENT_ID", "Graph element IDs must not be empty.");
+    if (elementIds.has(element.id)) fail5("DUPLICATE_ELEMENT_ID", `Duplicate graph element ID: ${element.id}.`);
     elementIds.add(element.id);
   }
   for (const node of workflow.nodes) {
     const module = moduleById.get(node.moduleId);
-    if (!module) fail3("UNKNOWN_MODULE", `Node ${node.id} references unknown module ${node.moduleId}.`);
+    if (!module) fail5("UNKNOWN_MODULE", `Node ${node.id} references unknown module ${node.moduleId}.`);
     const configIssues = validateModuleConfig(module, node.config);
     if (configIssues.length) throw new GraphError("INVALID_MODULE_CONFIG", `Node ${node.id} has invalid configuration.`, configIssues.map((message2) => ({ path: `/nodes/${node.id}/config`, message: message2 })));
     if (node.logging !== void 0) {
@@ -55587,22 +55756,22 @@ function validateGraph(workflow, modules) {
   }
   for (const operator of workflow.operators ?? []) {
     if (operator.kind === "retry" && (!Number.isInteger(operator.maxRetries) || operator.maxRetries < 1 || operator.maxRetries > 100)) {
-      fail3("INVALID_RETRY_LIMIT", `Retry operator ${operator.id} maxRetries must be an integer from 1 to 100.`);
+      fail5("INVALID_RETRY_LIMIT", `Retry operator ${operator.id} maxRetries must be an integer from 1 to 100.`);
     }
   }
   const edgeIds = /* @__PURE__ */ new Set();
   const routes = /* @__PURE__ */ new Set();
   for (const edge of workflow.edges) {
-    if (!edge.id) fail3("INVALID_EDGE_ID", "Edge IDs must not be empty.");
-    if (edgeIds.has(edge.id)) fail3("DUPLICATE_EDGE_ID", `Duplicate edge ID: ${edge.id}.`);
+    if (!edge.id) fail5("INVALID_EDGE_ID", "Edge IDs must not be empty.");
+    if (edgeIds.has(edge.id)) fail5("DUPLICATE_EDGE_ID", `Duplicate edge ID: ${edge.id}.`);
     edgeIds.add(edge.id);
     const route = `${edge.source}\0${edge.sourcePort}\0${edge.target}`;
-    if (routes.has(route)) fail3("DUPLICATE_EDGE_ROUTE", `Duplicate edge route ${edge.source}.${edge.sourcePort} \u2192 ${edge.target}.`);
+    if (routes.has(route)) fail5("DUPLICATE_EDGE_ROUTE", `Duplicate edge route ${edge.source}.${edge.sourcePort} \u2192 ${edge.target}.`);
     routes.add(route);
-    if (!elementIds.has(edge.source)) fail3("UNKNOWN_EDGE_SOURCE", `Edge ${edge.id} references unknown source ${edge.source}.`);
-    if (!elementIds.has(edge.target)) fail3("UNKNOWN_EDGE_TARGET", `Edge ${edge.id} references unknown target ${edge.target}.`);
+    if (!elementIds.has(edge.source)) fail5("UNKNOWN_EDGE_SOURCE", `Edge ${edge.id} references unknown source ${edge.source}.`);
+    if (!elementIds.has(edge.target)) fail5("UNKNOWN_EDGE_TARGET", `Edge ${edge.id} references unknown target ${edge.target}.`);
     if (!outputPortsFor(workflow, modules, edge.source).includes(edge.sourcePort)) {
-      fail3("UNKNOWN_OUTPUT_PORT", `Edge ${edge.id} references unknown output port ${edge.sourcePort} on ${edge.source}.`);
+      fail5("UNKNOWN_OUTPUT_PORT", `Edge ${edge.id} references unknown output port ${edge.sourcePort} on ${edge.source}.`);
     }
   }
 }
@@ -55615,8 +55784,8 @@ function applyOperation(workflow, operation, workspace, idMap) {
     const input = record(operation.node, "/node");
     const id = nonEmptyString(input.id, "/node/id");
     const moduleId = nonEmptyString(input.moduleId, "/node/moduleId");
-    if (graphElementIds(workflow).has(id)) fail3("DUPLICATE_ELEMENT_ID", `Graph element ID already exists: ${id}.`);
-    if (!workspace.modules.some((module) => module.id === moduleId)) fail3("UNKNOWN_MODULE", `Unknown module ID: ${moduleId}.`);
+    if (graphElementIds(workflow).has(id)) fail5("DUPLICATE_ELEMENT_ID", `Graph element ID already exists: ${id}.`);
+    if (!workspace.modules.some((module) => module.id === moduleId)) fail5("UNKNOWN_MODULE", `Unknown module ID: ${moduleId}.`);
     const node = { id, moduleId, position: { x: 0, y: 0 }, config: structuredClone(record(input.config ?? {}, "/node/config")) };
     if (input.logging !== void 0) node.logging = structuredClone(input.logging);
     workflow.nodes.push(node);
@@ -55625,20 +55794,20 @@ function applyOperation(workflow, operation, workspace, idMap) {
   if (op === "setNodeConfig" || op === "unsetNodeConfig") {
     const nodeId = nonEmptyString(operation.nodeId, "/nodeId");
     const node = workflow.nodes.find(({ id }) => id === nodeId);
-    if (!node) fail3("UNKNOWN_NODE", `Unknown node ID: ${nodeId}.`);
+    if (!node) fail5("UNKNOWN_NODE", `Unknown node ID: ${nodeId}.`);
     if (op === "setNodeConfig") {
       const values = record(operation.values, "/values");
       node.config = { ...node.config, ...structuredClone(values) };
       return { change: { op, nodeId, changedKeys: Object.keys(values) }, topologyChanged: false };
     }
-    if (!Array.isArray(operation.keys) || operation.keys.some((key) => typeof key !== "string")) fail3("INVALID_OPERATION", "keys must be an array of strings.", "/keys");
+    if (!Array.isArray(operation.keys) || operation.keys.some((key) => typeof key !== "string")) fail5("INVALID_OPERATION", "keys must be an array of strings.", "/keys");
     for (const key of operation.keys) delete node.config[key];
     return { change: { op, nodeId, removedKeys: operation.keys }, topologyChanged: false };
   }
   if (op === "setNodeLogging") {
     const nodeId = nonEmptyString(operation.nodeId, "/nodeId");
     const node = workflow.nodes.find(({ id }) => id === nodeId);
-    if (!node) fail3("UNKNOWN_NODE", `Unknown node ID: ${nodeId}.`);
+    if (!node) fail5("UNKNOWN_NODE", `Unknown node ID: ${nodeId}.`);
     if (operation.logging === null) delete node.logging;
     else node.logging = structuredClone(record(operation.logging, "/logging"));
     return { change: { op, nodeId }, topologyChanged: false };
@@ -55647,12 +55816,12 @@ function applyOperation(workflow, operation, workspace, idMap) {
     const input = record(operation.operator, "/operator");
     const id = nonEmptyString(input.id, "/operator/id");
     const kind = input.kind;
-    if (kind !== "retry" && kind !== "split") fail3("INVALID_OPERATOR_KIND", "Operator kind must be retry or split.", "/operator/kind");
-    if (graphElementIds(workflow).has(id)) fail3("DUPLICATE_ELEMENT_ID", `Graph element ID already exists: ${id}.`);
+    if (kind !== "retry" && kind !== "split") fail5("INVALID_OPERATOR_KIND", "Operator kind must be retry or split.", "/operator/kind");
+    if (graphElementIds(workflow).has(id)) fail5("DUPLICATE_ELEMENT_ID", `Graph element ID already exists: ${id}.`);
     let operator;
     if (kind === "retry") {
       if (!Number.isInteger(input.maxRetries) || input.maxRetries < 1 || input.maxRetries > 100) {
-        fail3("INVALID_RETRY_LIMIT", "Retry maxRetries must be an integer from 1 to 100.", "/operator/maxRetries");
+        fail5("INVALID_RETRY_LIMIT", "Retry maxRetries must be an integer from 1 to 100.", "/operator/maxRetries");
       }
       operator = { id, kind, position: { x: 0, y: 0 }, maxRetries: input.maxRetries };
     } else operator = { id, kind, position: { x: 0, y: 0 } };
@@ -55663,18 +55832,18 @@ function applyOperation(workflow, operation, workspace, idMap) {
   if (op === "updateOperator") {
     const operatorId = nonEmptyString(operation.operatorId, "/operatorId");
     const operator = workflow.operators?.find(({ id }) => id === operatorId);
-    if (!operator) fail3("UNKNOWN_OPERATOR", `Unknown operator ID: ${operatorId}.`);
+    if (!operator) fail5("UNKNOWN_OPERATOR", `Unknown operator ID: ${operatorId}.`);
     const values = record(operation.values, "/values");
-    if (operator.kind !== "retry" || Object.keys(values).some((key) => key !== "maxRetries")) fail3("INVALID_OPERATOR_UPDATE", "Only retry operators support maxRetries updates.");
+    if (operator.kind !== "retry" || Object.keys(values).some((key) => key !== "maxRetries")) fail5("INVALID_OPERATOR_UPDATE", "Only retry operators support maxRetries updates.");
     if (Object.hasOwn(values, "maxRetries") && (!Number.isInteger(values.maxRetries) || values.maxRetries < 1 || values.maxRetries > 100)) {
-      fail3("INVALID_RETRY_LIMIT", "Retry maxRetries must be an integer from 1 to 100.", "/values/maxRetries");
+      fail5("INVALID_RETRY_LIMIT", "Retry maxRetries must be an integer from 1 to 100.", "/values/maxRetries");
     }
     if (Object.hasOwn(values, "maxRetries")) operator.maxRetries = values.maxRetries;
     return { change: { op, operatorId, changedKeys: Object.keys(values) }, topologyChanged: false };
   }
   if (op === "removeElement") {
     const elementId = nonEmptyString(operation.elementId, "/elementId");
-    if (!graphElementIds(workflow).has(elementId)) fail3("UNKNOWN_ELEMENT", `Unknown graph element ID: ${elementId}.`);
+    if (!graphElementIds(workflow).has(elementId)) fail5("UNKNOWN_ELEMENT", `Unknown graph element ID: ${elementId}.`);
     workflow.nodes = workflow.nodes.filter(({ id }) => id !== elementId);
     if (workflow.operators) workflow.operators = workflow.operators.filter(({ id }) => id !== elementId);
     workflow.edges = workflow.edges.filter(({ source, target }) => source !== elementId && target !== elementId);
@@ -55694,7 +55863,7 @@ function applyOperation(workflow, operation, workspace, idMap) {
   if (op === "removeEdge") {
     const edgeId = nonEmptyString(operation.edgeId, "/edgeId");
     const index2 = workflow.edges.findIndex(({ id }) => id === edgeId);
-    if (index2 < 0) fail3("UNKNOWN_EDGE", `Unknown edge ID: ${edgeId}.`);
+    if (index2 < 0) fail5("UNKNOWN_EDGE", `Unknown edge ID: ${edgeId}.`);
     workflow.edges.splice(index2, 1);
     return { change: { op, edgeId }, topologyChanged: true };
   }
@@ -55702,7 +55871,7 @@ function applyOperation(workflow, operation, workspace, idMap) {
     const blueprintId = nonEmptyString(operation.blueprintId, "/blueprintId");
     const namespace = nonEmptyString(operation.namespace, "/namespace");
     const blueprint = workspace.blueprints.find(({ id }) => id === blueprintId);
-    if (!blueprint) fail3("UNKNOWN_BLUEPRINT", `Unknown blueprint ID: ${blueprintId}.`);
+    if (!blueprint) fail5("UNKNOWN_BLUEPRINT", `Unknown blueprint ID: ${blueprintId}.`);
     const elementIds = graphElementIds(workflow);
     const edgeIds = new Set(workflow.edges.map(({ id }) => id));
     const prefix = `${namespace}__`;
@@ -55712,7 +55881,7 @@ function applyOperation(workflow, operation, workspace, idMap) {
     for (const edge of imported.edges) mappings.set(edge.id, `${prefix}${edge.id}`);
     for (const [oldId, newId] of mappings) {
       const isEdge = imported.edges.some(({ id }) => id === oldId);
-      if ((isEdge ? edgeIds : elementIds).has(newId)) fail3(isEdge ? "DUPLICATE_EDGE_ID" : "DUPLICATE_ELEMENT_ID", `Imported ID already exists: ${newId}.`);
+      if ((isEdge ? edgeIds : elementIds).has(newId)) fail5(isEdge ? "DUPLICATE_EDGE_ID" : "DUPLICATE_ELEMENT_ID", `Imported ID already exists: ${newId}.`);
       Object.defineProperty(idMap, oldId, { value: newId, enumerable: true, configurable: true, writable: true });
     }
     for (const node of imported.nodes) node.id = mappings.get(node.id);
@@ -55727,7 +55896,7 @@ function applyOperation(workflow, operation, workspace, idMap) {
     workflow.edges.push(...imported.edges);
     return { change: { op, blueprintId, namespace, importedIds: Object.fromEntries(mappings) }, topologyChanged: true };
   }
-  fail3("UNKNOWN_OPERATION", `Unknown workflow operation: ${op}.`, "/op");
+  fail5("UNKNOWN_OPERATION", `Unknown workflow operation: ${op}.`, "/op");
 }
 function applyWorkflowOperations(workflow, operations, workspace) {
   const updated = structuredClone(workflow);
@@ -55851,7 +56020,7 @@ function list2(items, args) {
 function read(tool, args, workspace, agentConfigured) {
   switch (tool) {
     case "autobiz_get_capabilities":
-      return { schemaVersion: 1, agentConfigured, moduleKinds: ["start", "transform", "review", "agent", "approval", "output", "error", "composite", "random", "campaign", "media-fetch", "video-edit", "thumbnail", "youtube-publish", "instagram-publish", "shorts"], operators: arrowOperatorPorts, tools: AUTHORING_TOOLS.map(({ name }) => name), layout: { algorithm: "dagre", version: 1, direction: "left-to-right", agentPositioning: false }, limits: { maxOperations: 500, maxRetries: 100, maxPageSize: 100 }, businessSettingsAreMetadata: true };
+      return { schemaVersion: 1, agentConfigured, moduleKinds: ["start", "transform", "review", "agent", "approval", "output", "error", "composite", "random", "campaign", "media-fetch", "video-edit", "thumbnail", "youtube-publish", "instagram-publish", "shorts", "text-check", "title-pick"], operators: arrowOperatorPorts, tools: AUTHORING_TOOLS.map(({ name }) => name), layout: { algorithm: "dagre", version: 1, direction: "left-to-right", agentPositioning: false }, limits: { maxOperations: 500, maxRetries: 100, maxPageSize: 100 }, businessSettingsAreMetadata: true };
     case "autobiz_list_modules":
       return list2(workspace.modules.filter((module) => !args.kind || module.kind === args.kind).map(({ id, name, description, kind, version }) => ({ id, name, description, kind, version })), args);
     case "autobiz_get_module": {
@@ -56053,7 +56222,7 @@ var safeId = (run2) => {
   const id = idOf(run2);
   return typeof id === "string" && SAFE_ID.test(id) ? id : void 0;
 };
-var clean3 = (text3) => text3.replace(new RegExp("\\p{Cc}", "gu"), "?");
+var clean3 = (text4) => text4.replace(new RegExp("\\p{Cc}", "gu"), "?");
 function importRun(repository, dataDir, run2, artifactsDir, source) {
   if (!validateContract("Run", run2).valid || !safeId(run2)) return "invalid";
   const doc = structuredClone(run2);
@@ -56180,7 +56349,7 @@ function createCloudSync({ repo, dataDir, repository, gh = ghCli, now = Date.now
 // apps/server/src/content-rewards.ts
 import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
 import { join as join5 } from "node:path";
-var fail4 = (what) => {
+var fail6 = (what) => {
   throw new ExecutionFailure(`Content Rewards intake check failed (${what}).`);
 };
 var idList = (ids) => ids.join(",");
@@ -56198,7 +56367,7 @@ function createContentRewards({ dataDir, env, fetch: fetch2 }) {
     try {
       return JSON.parse(readFileSync2(file, "utf8"));
     } catch {
-      return fail4("unreadable session file");
+      return fail6("unreadable session file");
     }
   };
   const readCookie = () => readState().cookies.filter(({ domain }) => domain.endsWith("contentrewards.com")).map(({ name, value }) => `${name}=${value}`).join("; ");
@@ -56238,12 +56407,12 @@ function createContentRewards({ dataDir, env, fetch: fetch2 }) {
     async intake(ids) {
       let body;
       try {
-        const response = await get(`https://contentrewards.com/api/submission/submissions/intake?campaignIds=${idList(ids)}`, fail4);
+        const response = await get(`https://contentrewards.com/api/submission/submissions/intake?campaignIds=${idList(ids)}`, fail6);
         body = await response.json();
       } catch (error) {
-        throw error instanceof ExecutionFailure ? error : fail4("request failed");
+        throw error instanceof ExecutionFailure ? error : fail6("request failed");
       }
-      if (!Array.isArray(body.data)) return fail4("unexpected reply");
+      if (!Array.isArray(body.data)) return fail6("unexpected reply");
       return Object.fromEntries(body.data.filter((row) => typeof row.campaignId === "string").map((row) => {
         const reason4 = reasonFull(row);
         return [row.campaignId, reason4 ? { room: "full", reason: reason4 } : { room: row.almostFull ? "one" : "open" }];
@@ -56334,9 +56503,9 @@ function channelName(handle) {
   return name;
 }
 var tokenFile = (tokenDir, handle) => join6(tokenDir, `${channelName(handle)}.json`);
-function parseToken2(text3) {
+function parseToken2(text4) {
   try {
-    const value = JSON.parse(text3);
+    const value = JSON.parse(text4);
     const valid = typeof value.refresh_token === "string" && value.refresh_token !== "" && typeof value.channel_id === "string" && typeof value.handle === "string" && typeof value.saved_at === "string" && Array.isArray(value.scopes) && value.scopes.every((scope) => typeof scope === "string");
     if (valid) return { refresh_token: value.refresh_token, channel_id: value.channel_id, handle: value.handle, scopes: value.scopes, saved_at: value.saved_at };
   } catch {
@@ -56389,9 +56558,9 @@ function instagramName(username) {
   return match[1].toLowerCase();
 }
 var tokenFile2 = (tokenDir, username) => join7(tokenDir, `${instagramName(username)}.json`);
-function parseToken3(text3) {
+function parseToken3(text4) {
   try {
-    const value = JSON.parse(text3);
+    const value = JSON.parse(text4);
     const valid = typeof value.access_token === "string" && value.access_token !== "" && typeof value.user_id === "string" && /^\d+$/.test(value.user_id) && typeof value.username === "string" && typeof value.saved_at === "string";
     if (valid) return { access_token: value.access_token, user_id: value.user_id, username: value.username, saved_at: value.saved_at };
   } catch {
@@ -56454,10 +56623,10 @@ async function checkAccount(fetchImpl, token, userId, name, expired) {
 var UploadRetry = class extends ExecutionFailure {
 };
 var RETRY_STATUS = (status) => status === 400 || status === 408 || status === 429 || status >= 500;
-function uploadReason(text3, token) {
+function uploadReason(text4, token) {
   let info;
   try {
-    info = JSON.parse(text3.slice(0, 2e3))?.debug_info;
+    info = JSON.parse(text4.slice(0, 2e3))?.debug_info;
   } catch {
     return "";
   }
@@ -56576,7 +56745,8 @@ function createYouTubeCapability({ api, studio, runDir }) {
     waitForProcessing: (handle, videoId) => api.waitForProcessing(handle, videoId),
     setCover: async (handle, videoId, image) => studio.setCover(handle, videoId, await resolveRunFile(runDir, image)),
     setPrivacy: (handle, videoId, privacy) => api.setPrivacy(handle, videoId, privacy),
-    comment: (handle, videoId, text3) => api.comment(handle, videoId, text3)
+    comment: (handle, videoId, text4) => api.comment(handle, videoId, text4),
+    ...api.recentUploads && { recentUploads: (handle, count2) => api.recentUploads(handle, count2) }
   };
 }
 
@@ -56723,17 +56893,37 @@ function createYouTubeDataApi(options) {
         await sleep(pollMs);
       }
     },
-    async comment(handle, videoId, text3) {
+    async comment(handle, videoId, text4) {
       const { accessToken } = await session(handle);
       const url = new URL(`${API_ROOT}/commentThreads`);
       url.searchParams.set("part", "snippet");
       const body = await readJson2(await timedFetch(fetchImpl, url.href, {
         method: "POST",
         headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
-        body: JSON.stringify({ snippet: { videoId, topLevelComment: { snippet: { textOriginal: text3 } } } })
+        body: JSON.stringify({ snippet: { videoId, topLevelComment: { snippet: { textOriginal: text4 } } } })
       }, REQUEST_TIMEOUT_MS3, "YouTube comment"), "YouTube comment");
       if (typeof body?.id !== "string" || body.id === "") throw new ExecutionFailure("YouTube returned no comment id.");
       return { commentId: body.id };
+    },
+    async recentUploads(handle, count2) {
+      const { accessToken, channelId } = await session(handle);
+      const channel = await apiGet(fetchImpl, accessToken, "channels", { part: "contentDetails", id: channelId }, "YouTube channel lookup");
+      const playlistId = channel?.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
+      if (!playlistId) throw new ExecutionFailure("The YouTube channel has no uploads playlist.");
+      const ids = [];
+      let pageToken;
+      do {
+        const page = await apiGet(fetchImpl, accessToken, "playlistItems", { part: "contentDetails", playlistId, maxResults: "50", ...pageToken && { pageToken } }, "YouTube uploads lookup");
+        for (const item of page?.items ?? []) if (item.contentDetails?.videoId) ids.push(item.contentDetails.videoId);
+        pageToken = page?.nextPageToken;
+      } while (ids.length < count2 && pageToken);
+      const wanted = ids.slice(0, count2);
+      const found = /* @__PURE__ */ new Map();
+      for (let start = 0; start < wanted.length; start += 50) {
+        const body = await apiGet(fetchImpl, accessToken, "videos", { part: "snippet,statistics", id: wanted.slice(start, start + 50).join(",") }, "YouTube video lookup");
+        for (const item of body?.items ?? []) found.set(item.id, { videoId: item.id, title: item.snippet?.title ?? "", publishedAt: item.snippet?.publishedAt ?? "", views: Number(item.statistics?.viewCount ?? 0) });
+      }
+      return wanted.flatMap((id) => found.get(id) ?? []);
     },
     async setPrivacy(handle, videoId, privacy) {
       const { video, accessToken } = await remoteVideo(handle, videoId);
@@ -56774,12 +56964,12 @@ var TOOL_TIMEOUT_MS = 3e4;
 var COMPARE_SIZE = 64;
 var MAX_MEAN_DIFFERENCE = 12;
 function run(command, args, stdin) {
-  return new Promise((done, fail5) => {
+  return new Promise((done, fail7) => {
     const child = spawn3(command, args, { stdio: [stdin ? "pipe" : "ignore", "pipe", "ignore"], signal: AbortSignal.timeout(TOOL_TIMEOUT_MS) });
     const chunks = [];
     child.stdout?.on("data", (chunk) => chunks.push(chunk));
     child.stdin?.on("error", () => void 0);
-    child.on("error", () => fail5(new ExecutionFailure(`${command} is unavailable or timed out; install ffmpeg and rerun`)));
+    child.on("error", () => fail7(new ExecutionFailure(`${command} is unavailable or timed out; install ffmpeg and rerun`)));
     child.on("close", (code) => done({ code, stdout: Buffer.concat(chunks) }));
     child.stdin?.end(stdin);
   });

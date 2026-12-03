@@ -23,7 +23,7 @@
           "moduleId": "start",
           "position": {
             "x": 925,
-            "y": 1013
+            "y": 1464
           },
           "config": {}
         },
@@ -32,7 +32,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 1220,
-            "y": 1012
+            "y": 1463
           },
           "config": {
             "mode": "refresh",
@@ -45,7 +45,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 1515,
-            "y": 1002
+            "y": 1486
           },
           "config": {
             "mode": "people",
@@ -58,10 +58,10 @@
           "moduleId": "agent",
           "position": {
             "x": 1810,
-            "y": 1167
+            "y": 1619
           },
           "config": {
-            "prompt": "You choose today's trending person for @NoWayClipsHQ, a Shorts channel that makes edits and explainers about people everyone is talking about right now. `candidates` are people whose Wikipedia page spiked yesterday, with their recent news headlines (`headlines`), date of death if any (`died`), and how big the spike is (`spike`, `views`). `covered` lists the Shorts the channel already published about them (format, date, title, angle) and `formats` the formats still open for them: pick only a format in `formats`, and when they already have a Short, choose an angle it did not cover (a new development, another story). Skip anyone whose qid is in `rejectedPeople`. If `want` is present, the owner chose this Short: pick the candidate it names and use `want.format` when it gives one (find the angle and theme for that format). If `agentErrors` is present, your last pick was refused or a later stage rejected that person for those reasons: fix them or choose someone else (a person in `rejectedPeople` is out for today).\n\nPick the one person whose Short will get the most views from a broad young audience, and the format that fits why they are trending:\n- `tribute`: they died in the last two weeks (`died` is set). Its queries find them speaking sincerely about their own life and work: acceptance speeches, commencement or lifetime-achievement speeches, long sit-down interviews (\"<name> acceptance speech\", \"<name> on his career interview\"), not famous scenes or chat-show bits.\n- `casefile`: they are in the news for allegations, a scandal, a legal case or a controversy, reported by at least two major outlets (BBC, Guardian, Times, Telegraph, Sky, Reuters, AP, NYT, CNN and similar).\n- `topn`: they are known for one recognisable, repeatable thing on camera (dodging a question, roasting people, losing it, being savage in interviews), and there are many interview clips of it. Give the `theme` (\"dodged the Bond question\").\n- `edit`: they told a gripping story or said something remarkable in a long podcast or interview that is driving the spike.\n\nUse web search to check why each strong candidate is trending before you pick.\n\nReturn JSON: `{\"qid\", \"format\", \"angle\": one sentence on why they are trending and what the Short is about, \"theme\" (topn only), \"queries\": 3 to 6 YouTube search queries that find the footage this format needs (full name plus the specific interview, show, speech or story), \"articles\" (casefile only): 4 to 5 `{\"url\", \"outlet\"}` of articles reporting the story, each from a different major outlet, preferring ones readable without a paywall (BBC, Guardian, Sky News, NPR, AP, Reuters, CNN, Independent, Evening Standard): at least 2 must be readable or the case file is dropped}`.",
+            "prompt": "You choose today's trending person for @NoWayClipsHQ, a Shorts channel that makes edits and explainers about people everyone is talking about right now. `candidates` are people whose Wikipedia page spiked yesterday, with their recent news headlines (`headlines`), date of death if any (`died`), and how big the spike is (`spike`, `views`). `covered` lists the Shorts the channel already published about them (format, date, title, angle) and `formats` the formats still open for them: pick only a format in `formats`, and when they already have a Short, choose an angle it did not cover (a new development, another story). Skip anyone whose qid is in `rejectedPeople`. If `want` is present, the owner chose this Short: pick the candidate it names and use `want.format` when it gives one (find the angle and theme for that format). If `agentErrors` is present, your last pick was refused or a later stage rejected that person for those reasons: fix them or choose someone else (a person in `rejectedPeople` is out for today).\n\nPick the one person whose Short will get the most views from a broad young audience, and the format that fits why they are trending:\n- `tribute`: they died in the last two weeks (`died` is set). Its queries find them speaking sincerely about their own life and work: acceptance speeches, commencement or lifetime-achievement speeches, long sit-down interviews (\"<name> acceptance speech\", \"<name> on his career interview\"), not famous scenes or chat-show bits.\n- `casefile`: they are in the news for allegations, a scandal, a legal case or a controversy, reported by at least two major outlets (BBC, Guardian, Times, Telegraph, Sky, Reuters, AP, NYT, CNN and similar).\n- `topn`: they are known for one recognisable, repeatable thing on camera (dodging a question, roasting people, losing it, being savage in interviews), and there are many interview clips of it. Give the `theme` (\"dodged the Bond question\").\n- `edit`: they told a gripping story or said something remarkable in a long podcast or interview that is driving the spike.\n\nYouTube stops showing Shorts on these topics, so never pick one: vaccines, COVID or medical-treatment claims; sexual assault, rape, child abuse, sex crimes or Epstein; murders, killings, executions, autopsies or assassination theories; drug use; a claim that blames a whole ethnic or religious group. Everything else people fight about is fine, including Israel and Jews, race, trans issues, Trump and crude comedy. A person trending only because of one of these topics is out, in every format.\n\nUse web search to check why each strong candidate is trending before you pick.\n\nReturn JSON: `{\"qid\", \"format\", \"angle\": one sentence on why they are trending and what the Short is about, \"theme\" (topn only), \"queries\": 3 to 6 YouTube search queries that find the footage this format needs (full name plus the specific interview, show, speech or story), \"articles\" (casefile only): 4 to 5 `{\"url\", \"outlet\"}` of articles reporting the story, each from a different major outlet, preferring ones readable without a paywall (BBC, Guardian, Sky News, NPR, AP, Reuters, CNN, Independent, Evening Standard): at least 2 must be readable or the case file is dropped}`.",
             "format": "json",
             "webSearch": true,
             "includeDate": true,
@@ -85,7 +85,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 630,
-            "y": 835
+            "y": 1066
           },
           "config": {
             "mode": "route",
@@ -97,7 +97,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 925,
-            "y": 391
+            "y": 565
           },
           "config": {
             "mode": "mediaplan",
@@ -110,7 +110,7 @@
           "moduleId": "agent",
           "position": {
             "x": 1220,
-            "y": 55
+            "y": 197
           },
           "config": {
             "prompt": "You storyboard a YouTube Short about `person` for @NoWayClipsHQ. `pick.angle` says why they are trending. `format` is the Short's format and `formatContext.brief` explains exactly what to produce; your JSON must match `formatContext.schema`. `transcripts` holds the videos you may use: each starts with `### <source id> | <title> | <channel> | <duration> s | <uploaded>` followed by `[start-end] sentence` lines in seconds. `articlesText` holds the news articles (case file only).\n\nCopy every quote word for word from the transcripts or articles: a quote that is not found verbatim is rejected. Use only source ids that appear in `transcripts`. If `agentErrors` is present, your last storyboard was refused for those exact reasons: fix every one of them and keep the rest.\n\nYou never place timestamps yourself: copy the exact words and the code times them from the captions. Only if the transcripts or articles really do not contain what the format needs (for example no line of the person speaking on camera, or fewer than 4 moments of the theme across all the sources), do not invent or stretch: return `{\"error\": \"insufficient_source_material\", \"reason\": \"<one sentence>\"}` and the run moves on to another person.\n\nReturn only the JSON object.",
@@ -136,7 +136,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 630,
-            "y": 237
+            "y": 176
           },
           "config": {
             "mode": "verify",
@@ -149,7 +149,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 1515,
-            "y": 483
+            "y": 1086
           },
           "config": {
             "mode": "music",
@@ -162,7 +162,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 40,
-            "y": 371
+            "y": 644
           },
           "config": {
             "mode": "probe",
@@ -175,7 +175,7 @@
           "moduleId": "media-fetch",
           "position": {
             "x": 335,
-            "y": 703
+            "y": 604
           },
           "config": {
             "mode": "sections",
@@ -190,7 +190,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 630,
-            "y": 979
+            "y": 562
           },
           "config": {
             "mode": "assets",
@@ -203,7 +203,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 925,
-            "y": 790
+            "y": 421
           },
           "config": {
             "mode": "cut",
@@ -218,10 +218,10 @@
           "moduleId": "agent",
           "position": {
             "x": 1220,
-            "y": 747
+            "y": 503
           },
           "config": {
-            "prompt": "Write YouTube Shorts metadata for a `format` Short about `person` (`pick.angle` is why they are trending; `plan` is what the video shows). The title must describe what the video actually shows (`plan`): never claim the video is about the trending event in `pick.angle` unless `plan` is about it (an old interview stays an old interview). Title: 30 to 55 characters (phones cut longer ones off), one punchy hook in the style of viral Shorts that makes a scrolling viewer need to know more: a curiosity gap, a strong verb, drama (\"Nvidia's CEO Just Got Caught\", \"The Confession That Changed Everything\", \"He Told Ramsay The Truth\"). One clause, not two sentences; no dates. Every word must stay true to `plan`. Name the person or how people know them, one emoji at the end at most (tribute: a dove or no emoji, never clickbait). Description: two short sentences on what the video shows (no links; credits and sources are added after yours). Hashtags: 3 to 5 without `#`. Tags: 5 to 10 search phrases.",
+            "prompt": "Write YouTube Shorts metadata for a `format` Short about `person` (`pick.angle` is why they are trending; `plan` is what the video shows). The title must describe what the video actually shows (`plan`): never claim the video is about the trending event in `pick.angle` unless `plan` is about it (an old interview stays an old interview). Title: 30 to 55 characters (phones cut longer ones off), one punchy hook in the style of viral Shorts that makes a scrolling viewer need to know more: a curiosity gap, a strong verb, drama (\"Nvidia's CEO Just Got Caught\", \"The Confession That Changed Everything\", \"He Told Ramsay The Truth\"). One clause, not two sentences; no dates. Say the whole thing: never end the title with … or ..., and never use 😱 or 🤯. Every word must stay true to `plan`. Name the person or how people know them, one emoji at the end at most (tribute: a dove or no emoji, never clickbait). Description: two short sentences on what the video shows (no links; credits and sources are added after yours). Hashtags: 3 to 5 without `#`. Tags: 5 to 10 search phrases.",
             "format": "json",
             "inputKeys": [
               "person",
@@ -243,7 +243,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 1515,
-            "y": 746
+            "y": 1230
           },
           "config": {
             "mode": "gate",
@@ -256,7 +256,7 @@
           "moduleId": "youtube-publish",
           "position": {
             "x": 1810,
-            "y": 1025
+            "y": 1457
           },
           "config": {
             "channelHandle": "@NoWayClipsHQ",
@@ -271,7 +271,7 @@
           "moduleId": "shorts",
           "position": {
             "x": 2105,
-            "y": 1024
+            "y": 1456
           },
           "config": {
             "mode": "record",
@@ -283,7 +283,7 @@
           "moduleId": "output",
           "position": {
             "x": 2400,
-            "y": 1025
+            "y": 1457
           },
           "config": {}
         },
@@ -292,7 +292,7 @@
           "moduleId": "error",
           "position": {
             "x": 1810,
-            "y": 361
+            "y": 565
           },
           "config": {
             "message": "NoWayClips Trending run stopped: no usable person, or retries exhausted."
@@ -303,7 +303,7 @@
           "moduleId": "agent",
           "position": {
             "x": 925,
-            "y": 238
+            "y": 177
           },
           "config": {
             "prompt": "You pick b-roll for a YouTube Short about `person` (`pick.angle` is what it is about). `brollText` lists each b-roll or tail `query`, the spoken `line` it sits under (b-roll only), and numbered candidate clips, each described in a few words.\n\nFor each query keep only the candidates whose description could literally show what the line or query is about, best first. Drop unrelated ones: cars in a climbing story, people where an object is wanted, cities where nature is wanted. Keep up to 4 per query. If none fit, give an empty list.\n\nReturn only JSON: `{\"picks\": {\"<query>\": [indices]}}` with every query from `brollText` as a key and the candidate numbers as indices.",
@@ -328,11 +328,61 @@
           "moduleId": "shorts",
           "position": {
             "x": 1220,
-            "y": 278
+            "y": 339
           },
           "config": {
             "mode": "brollpick",
             "lane": "trending"
+          }
+        },
+        {
+          "id": "check-text",
+          "moduleId": "text-check",
+          "position": {
+            "x": 925,
+            "y": 709
+          },
+          "config": {
+            "fields": [
+              "meta.title"
+            ],
+            "rules": [
+              {
+                "pattern": "\\b(vaccin\\w*|covid\\w*|pfizer|moderna|rape[ds]?|raping|rapists?|sexual(ly)? assault\\w*|molest\\w*|paedophil\\w*|pedophil\\w*|child abuse|indecent images|epstein|murder\\w*|executions?|executed|autops\\w*|assassinat\\w*|cocaine|heroin|fentanyl)\\b",
+                "message": "names a topic YouTube stops showing (vaccines, sex crimes, Epstein, killings, drugs); write it without that word, or this moment cannot be used"
+              },
+              {
+                "pattern": "\\b\\w+\\*+\\w*\\b",
+                "message": "has a starred-out word; YouTube still reads it, so write around the word instead"
+              },
+              {
+                "pattern": "(…|\\.\\.\\.)\\s*['\"’”]?\\s*\\p{Extended_Pictographic}?\\s*$",
+                "message": "is cut off with an ellipsis; state the whole claim"
+              },
+              {
+                "pattern": "(😱|🤯)",
+                "message": "uses 😱 or 🤯, which go with fewer views; use 😬, 😳, 👀, 😂, 🔥, 💀 or no emoji"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check-desc",
+          "moduleId": "text-check",
+          "position": {
+            "x": 1220,
+            "y": 769
+          },
+          "config": {
+            "fields": [
+              "meta.description"
+            ],
+            "rules": [
+              {
+                "pattern": "comments are (split|divided)|split the comments|(fighting|arguing|divided) in the comments|decide for yourself|(viewers|the internet|people) (are|is) (divided|split)",
+                "message": "baits the comments; describe the moment instead"
+              }
+            ]
           }
         }
       ],
@@ -518,12 +568,6 @@
           "target": "write-metadata"
         },
         {
-          "id": "write-metadata--next--gate",
-          "source": "write-metadata",
-          "sourcePort": "next",
-          "target": "gate"
-        },
-        {
           "id": "write-metadata--invalid--retry-meta",
           "source": "write-metadata",
           "sourcePort": "invalid",
@@ -600,6 +644,36 @@
           "source": "gate",
           "sourcePort": "next",
           "target": "publish"
+        },
+        {
+          "id": "write-metadata--next--check-text",
+          "source": "write-metadata",
+          "sourcePort": "next",
+          "target": "check-text"
+        },
+        {
+          "id": "check-text--next--check-desc",
+          "source": "check-text",
+          "sourcePort": "next",
+          "target": "check-desc"
+        },
+        {
+          "id": "check-desc--next--gate",
+          "source": "check-desc",
+          "sourcePort": "next",
+          "target": "gate"
+        },
+        {
+          "id": "check-desc--invalid--retry-meta",
+          "source": "check-desc",
+          "sourcePort": "invalid",
+          "target": "retry-meta"
+        },
+        {
+          "id": "check-text--invalid--retry-meta",
+          "source": "check-text",
+          "sourcePort": "invalid",
+          "target": "retry-meta"
         }
       ],
       "operators": [
@@ -608,7 +682,7 @@
           "kind": "retry",
           "position": {
             "x": 1254,
-            "y": 562
+            "y": 970
           },
           "maxRetries": 3
         },
@@ -617,7 +691,7 @@
           "kind": "retry",
           "position": {
             "x": 1549,
-            "y": 890
+            "y": 1374
           },
           "maxRetries": 2
         },
@@ -634,15 +708,15 @@
           "id": "retry-meta",
           "kind": "retry",
           "position": {
-            "x": 959,
-            "y": 618
+            "x": 1549,
+            "y": 447
           },
           "maxRetries": 2
         }
       ]
     },
     "createdAt": "2026-11-07T17:43:13.811Z",
-    "updatedAt": "2026-11-13T03:40:26.215Z"
+    "updatedAt": "2026-12-03T21:26:38.416Z"
   },
   "modules": [
     {
@@ -2285,6 +2359,147 @@
         {
           "id": "missing",
           "label": "Missing"
+        }
+      ],
+      "logging": {
+        "enabled": true,
+        "onSuccess": "{module} completed: {output}",
+        "onFail": "{module} failed: {error}"
+      }
+    },
+    {
+      "id": "text-check",
+      "name": "Text check",
+      "description": "Refuses agent-written text that matches banned patterns: the reasons go on the job as agentErrors and the job leaves by invalid.",
+      "kind": "text-check",
+      "version": 1,
+      "fields": [
+        {
+          "key": "fields",
+          "label": "Fields (dotted job paths)",
+          "type": "json",
+          "default": [
+            "meta.title",
+            "meta.description"
+          ]
+        },
+        {
+          "key": "rules",
+          "label": "Rules ({ pattern: regex source, message })",
+          "type": "json",
+          "default": []
+        }
+      ],
+      "defaults": {
+        "fields": [
+          "meta.title",
+          "meta.description"
+        ],
+        "rules": []
+      },
+      "outputs": [
+        {
+          "id": "next",
+          "label": "Next"
+        },
+        {
+          "id": "invalid",
+          "label": "invalid"
+        }
+      ],
+      "logging": {
+        "enabled": true,
+        "onSuccess": "{module} completed: {output}",
+        "onFail": "{module} failed: {error}"
+      }
+    },
+    {
+      "id": "title-pick",
+      "name": "Title style pick",
+      "description": "Picks a title style from the options, weighted by how this channel's past titles of each style performed, and adds it and the numbers behind it to the job.",
+      "kind": "title-pick",
+      "version": 1,
+      "fields": [
+        {
+          "key": "channelHandle",
+          "label": "Channel handle",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "options",
+          "label": "Options (\"name: instruction\")",
+          "type": "json",
+          "default": [
+            "says: Quote the speaker with the word \"says\", e.g. \"<Name> says <the claim>\".",
+            "question: Ask the question the viewer wants answered, ending with a question mark.",
+            "statement: State what happened in one plain sentence, no question and no quote.",
+            "cutoff: Start a quote or sentence and cut it off with an ellipsis so the viewer must watch for the end."
+          ]
+        },
+        {
+          "key": "recent",
+          "label": "Recent uploads to read",
+          "type": "number",
+          "default": 60
+        },
+        {
+          "key": "minAgeHours",
+          "label": "Ignore uploads younger than (hours)",
+          "type": "number",
+          "default": 36
+        },
+        {
+          "key": "flopViews",
+          "label": "Views that count as pushed",
+          "type": "number",
+          "default": 100
+        },
+        {
+          "key": "minSamples",
+          "label": "Fewest titles a style needs",
+          "type": "number",
+          "default": 5
+        },
+        {
+          "key": "explore",
+          "label": "Chance of a random pick (0-1)",
+          "type": "number",
+          "default": 0.2
+        },
+        {
+          "key": "outputKey",
+          "label": "Output key",
+          "type": "string",
+          "default": "titleStyle"
+        },
+        {
+          "key": "statsKey",
+          "label": "Stats key",
+          "type": "string",
+          "default": "titleStats"
+        }
+      ],
+      "defaults": {
+        "channelHandle": "",
+        "options": [
+          "says: Quote the speaker with the word \"says\", e.g. \"<Name> says <the claim>\".",
+          "question: Ask the question the viewer wants answered, ending with a question mark.",
+          "statement: State what happened in one plain sentence, no question and no quote.",
+          "cutoff: Start a quote or sentence and cut it off with an ellipsis so the viewer must watch for the end."
+        ],
+        "recent": 60,
+        "minAgeHours": 36,
+        "flopViews": 100,
+        "minSamples": 5,
+        "explore": 0.2,
+        "outputKey": "titleStyle",
+        "statsKey": "titleStats"
+      },
+      "outputs": [
+        {
+          "id": "next",
+          "label": "Next"
         }
       ],
       "logging": {
