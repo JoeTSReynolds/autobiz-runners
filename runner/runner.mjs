@@ -50024,16 +50024,12 @@ var sections = async (job, config, tools, outputKey) => {
     const refusals = typeof job.momentRefusals === "number" ? job.momentRefusals : 0;
     return { output: { ...job, momentRefusals: refusals + 1, agentErrors: [`The payoff (${payoff.start}-${payoff.end}) is mostly another voice, not the streamer. Choose a payoff where the streamer speaks, away from the "(other voice)" lines.`] }, port: "missing" };
   }
-  let reused = false;
   const scenes = !payoff ? [] : wanted.flatMap(({ role, source }, i) => role === "payoff" || role === "beat" ? [{ source: source.id, start: clips[i].start, end: clips[i].end }] : []);
   for (const scene of [...scenes].sort((a, b) => Number(b.start === payoff?.start) - Number(a.start === payoff?.start))) {
     const used = usedMoments.find((m) => m.source === scene.source && Math.min(m.end, scene.end) - Math.max(m.start, scene.start) > 0.5 * Math.min(m.end - m.start, scene.end - scene.start));
     if (!used) continue;
     const refusals = typeof job.momentRefusals === "number" ? job.momentRefusals : 0;
-    if (refusals >= 2) {
-      reused = true;
-      break;
-    }
+    if (refusals >= 2) return { output: { ...job, momentRefusals: 0, rejectedSources: [...rejectedSources(job), scene.source], rejectReason: `${scene.source}: its good moments are already used` }, port: "missing" };
     return { output: { ...job, momentRefusals: refusals + 1, momentOverlap: { start: scene.start, end: scene.end, with: { start: used.start, end: used.end } } }, port: "missing" };
   }
   const groups = /* @__PURE__ */ new Map();
@@ -50090,7 +50086,7 @@ var sections = async (job, config, tools, outputKey) => {
 `).join("")}`);
   }
   if (momentsName && payoff) await tools.writeText("state", momentsName, JSON.stringify([...usedMoments, ...scenes.map((scene) => ({ ...scene, at: (/* @__PURE__ */ new Date()).toISOString() }))], null, 2));
-  return { output: { ...job, ...reused && { momentReused: true }, [outputKey]: found }, port: "next" };
+  return { output: { ...job, [outputKey]: found }, port: "next" };
 };
 function httpLink(value) {
   try {
@@ -51307,7 +51303,7 @@ function finalArgs(total2, stickers, audio, layout = "box", cardBackground = "pl
       "[0:v]setpts=PTS-STARTPTS[box]",
       frame ? `[bg][box]overlay=0:${CARD.y}:shortest=1[${start}]` : `[bg][box]overlay=${BOX.x0}:${BOX.y0}:shortest=1,drawbox=x=${BOX.x0 - 4}:y=${BOX.y0 - 4}:w=${SIZE + 8}:h=${SIZE + 8}:color=white@0.85:t=4[${start}]`
     ],
-    ...head ? [`[bb][${base + stickers.length + marks.length}:v]overlay=x='540-w/2':y='${head.y}-h/2'[b0]`] : [],
+    ...head ? [`[bb][${base + stickers.length + marks.length}:v]overlay=x='540-w/2':y='${head.below ? head.y : `${head.y}-h/2`}'[b0]`] : [],
     ...stickers.flatMap((sticker, j) => {
       const { chain, overlay } = stickerChain(base + j, sticker, frame ? FRAME_STICKER_Y : STICKER.y);
       return [chain, `[b${j}][e${base + j}]${overlay}[b${j + 1}]`];
@@ -51562,7 +51558,7 @@ async function renderStory(input, settings, tools) {
   await tools.writeText("run", FILES.text, storyTextAss(plan.headline, storyCaptions(done, lines, plan.corrections, applied), text3));
   const { transitions, pops } = settings.storySounds ? soundPlan(done, (sound) => library.get(sound).seconds) : { transitions: [], pops: [] };
   const audio = [...transitions, ...pops.filter((pop) => pop !== null)].map((a) => ({ ...a, file: `${sfx}/${library.get(a.sound).file}` }));
-  await ffmpeg(finalArgs(done.total, emojis.map((m) => ({ file: emojiPath(m.name), at: m.storyTime, until: m.until })), audio.map((a) => ({ ...a, volume: n3(a.volume * settings.sfxVolume) })), settings.layout, cardBackground, settings.headlineFont === "" && settings.captionFont === "Roboto" ? "" : `${tools.stateDir}/fonts`, hits.filter((h) => available.get(h.name)).map((h) => ({ file: emojiPath(h.name), at: h.at })), settings.headlineStyle === "box" && rows.length > 0 ? { file: CARD_FILE, y: seam ?? Math.round(settings.headlinePosition * 1920) } : void 0));
+  await ffmpeg(finalArgs(done.total, emojis.map((m) => ({ file: emojiPath(m.name), at: m.storyTime, until: m.until })), audio.map((a) => ({ ...a, volume: n3(a.volume * settings.sfxVolume) })), settings.layout, cardBackground, settings.headlineFont === "" && settings.captionFont === "Roboto" ? "" : `${tools.stateDir}/fonts`, hits.filter((h) => available.get(h.name)).map((h) => ({ file: emojiPath(h.name), at: h.at })), settings.headlineStyle === "box" && rows.length > 0 ? seam === void 0 ? { file: CARD_FILE, y: Math.round(settings.headlinePosition * 1920) } : { file: CARD_FILE, y: seam + 16, below: true } : void 0));
   const short = {
     file: FILES.output,
     duration: done.total,
