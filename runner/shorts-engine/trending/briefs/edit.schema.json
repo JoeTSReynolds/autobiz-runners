@@ -1,9 +1,9 @@
 {"type": "object", "required": ["source", "lines", "dropLine", "slams", "broll", "tail"], "properties": {
   "source": {"type": "string"},
-  "lines": {"type": "array", "minItems": 6, "maxItems": 12, "items": {"type": "string"}},
+  "lines": {"type": "array", "minItems": 4, "maxItems": 8, "items": {"type": "string"}},
   "dropLine": {"type": "integer"},
   "slams": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "string"}},
-  "broll": {"type": "array", "minItems": 6, "maxItems": 12, "items": {"type": "object", "required": ["query", "line"], "properties": {"query": {"type": "string"}, "line": {"type": "integer"}}}},
-  "tail": {"type": "array", "minItems": 6, "maxItems": 10, "items": {"type": "string"}},
+  "broll": {"type": "array", "minItems": 4, "maxItems": 8, "items": {"type": "object", "required": ["query", "line"], "properties": {"query": {"type": "string"}, "line": {"type": "integer"}}}},
+  "tail": {"type": "array", "minItems": 4, "maxItems": 8, "items": {"type": "string"}},
   "footage": {"type": "array", "maxItems": 4, "items": {"type": "string"}},
   "others": {"type": "array", "maxItems": 2, "items": {"type": "object", "required": ["name", "footage"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "footage": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string"}}}}}}}

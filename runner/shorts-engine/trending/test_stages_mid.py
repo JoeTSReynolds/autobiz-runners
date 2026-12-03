@@ -204,32 +204,35 @@ missing(job('edit', _bad, storyTries=2), 'no valid storyboard after 3 tries', 'n
 # ---------------- verify: edit
 def edit_sb(lines, **kw):
     sb = {'source': 'vid1', 'lines': lines, 'dropLine': 2, 'slams': ['28 YEARS', '31,000 MILES ON FOOT'],
-          'broll': [{'query': f'sea ice {i}', 'line': i % 6} for i in range(7)], 'tail': [f'glacier {i}' for i in range(6)]}
+          'broll': [{'query': f'sea ice {i}', 'line': i % len(lines)} for i in range(7)], 'tail': [f'glacier {i}' for i in range(6)]}
     return dict(sb, **kw)
-EDIT = edit_sb([sq(20 + i, 0, -1) for i in range(6)])  # 33.8 s of speech
-# 36.8 s of speech fits the speech range, but with the slam gap after the drop and the 35% tail the video would pass 58 s
-invalid(job('edit', edit_sb([sq(20 + i) for i in range(6)])), 'predicted duration', 'slams')
+# edits aim for about 30 s (live test from 2026-12-03, was 45-58 s): 14-20 s of speech in 4-8 lines, 26-34 s predicted
+SHORT = lambda n=4, w=8: [sq(20 + i, 0, w) for i in range(n)]
+EDIT = edit_sb(SHORT(), broll=[{'query': f'sea ice {i}', 'line': i % 4} for i in range(5)], tail=[f'glacier {i}' for i in range(4)])  # 16.5 s of speech
+# 18.5 s of speech fits the speech range, but with 3 slams after the drop and the 35% tail the video would pass 34 s
+invalid(job('edit', edit_sb(SHORT(4, 9), slams=['28 YEARS', 'ON FOOT', 'ALONE'])), 'predicted duration', 'slams')
 port, out, log = verify(job('edit', EDIT))
 assert port == 'next', (port, out, log)
 p = out['plan']
-assert p['source'] == POOL[0] and [l['clip'] for l in p['lines']] == [f'l{i}' for i in range(6)] and p['dropLine'] == 2
-assert p['slams'] == EDIT['slams'] and 'popups' not in p and len(p['broll']) == 7 and len(p['tail']) == 6
+assert p['source'] == POOL[0] and [l['clip'] for l in p['lines']] == [f'l{i}' for i in range(4)] and p['dropLine'] == 2
+assert p['slams'] == EDIT['slams'] and 'popups' not in p and len(p['broll']) == 5 and len(p['tail']) == 4
 assert p['broll'][0] == {'query': 'sea ice 0', 'line': 0, 'candidates': [CAND]} and p['tail'][0] == {'query': 'glacier 0', 'candidates': [CAND]}
-assert all(c['person'] for c in p['clips']) and 45 <= p['predictedDuration'] <= 58, p['predictedDuration']
+assert all(c['person'] for c in p['clips']) and 26 <= p['predictedDuration'] <= 34, p['predictedDuration']
 check_story(out)
 assert p['footage'] == []   # no footage queries: none
 # footage: up to 4 YouTube queries for real footage of the person's work; anything but text is ignored
 assert verify(job('edit', dict(EDIT, footage=['a scene', 3, ' b ', '', 'c', 'd', 'e'])))[1]['plan']['footage'] == ['a scene', 'b', 'c', 'd']
-invalid(job('edit', edit_sb([sq(20 + i) for i in range(12)])), 'speech', '38')  # 73 s of speech
-invalid(job('edit', edit_sb([sq(20 + i, 0, 4) for i in range(6)])), 'speech', '25')
-invalid(job('edit', edit_sb([sq(20 + i, 0, -1) for i in range(6)], dropLine=9)), 'dropLine')
-invalid(job('edit', edit_sb([sq(20 + i, 0, -1) for i in range(5, -1, -1)])), 'order')
-# too short is covered by the 25 s speech minimum: with 2+ slams and the tail, 25 s of speech already predicts about 43-45 s
-bad = [sq(20 + i, 0, -1) for i in range(6)]; bad[3] = 'alpha99 never said'
+invalid(job('edit', edit_sb(SHORT(8, None))), 'speech', '20')  # 49 s of speech
+invalid(job('edit', edit_sb(SHORT(4, 4))), 'speech', '14')
+invalid(job('edit', edit_sb(SHORT(9, 3))), 'lines')  # at most 8 lines
+invalid(job('edit', edit_sb(SHORT(), dropLine=9)), 'dropLine')
+invalid(job('edit', edit_sb(SHORT()[::-1])), 'order')
+# too short is covered by the 14 s speech minimum: with 2+ slams and the tail, 14 s of speech already predicts about 26 s
+bad = SHORT(); bad[3] = 'alpha99 never said'
 invalid(job('edit', edit_sb(bad)), 'lines[3]', 'alpha99 never said')
-invalid(job('edit', edit_sb([sq(20 + i, 0, -1) for i in range(6)], slams=['ONE TWO THREE FOUR FIVE SIX', 'OK'])), 'slams[0]')
+invalid(job('edit', edit_sb(SHORT(), slams=['ONE TWO THREE FOUR FIVE SIX', 'OK'])), 'slams[0]')
 # b-roll coverage: 13 queries, 4 empty = 69% -> invalid and names them; 3 empty = 77% ok
-e = edit_sb([sq(20 + i, 0, -1) for i in range(6)], broll=[{'query': ('empty ' if i < 4 else '') + f'sea {i}', 'line': 0} for i in range(7)])
+e = edit_sb(SHORT(), broll=[{'query': ('empty ' if i < 4 else '') + f'sea {i}', 'line': 0} for i in range(7)])
 invalid(job('edit', e), 'b-roll', 'empty sea 0', 'empty sea 3')
 e['broll'][3]['query'] = 'sea 3'
 assert verify(job('edit', e))[0] == 'next'
@@ -242,7 +245,7 @@ r = mkrun()
 port, out, _ = sm.verify(job('edit', EDIT), {}, r, Path(tempfile.mkdtemp()))
 assert port == 'next' and out['brollText'] == {'file': 'broll.txt'}, out
 txt = (r / 'broll.txt').read_text()
-assert txt.count('query: ') == 13, txt
+assert txt.count('query: ') == 9, txt  # 5 b-roll + 4 tail queries
 assert f'query: sea ice 0\nline: {EDIT['lines'][0]}\n0: a man climbing on rocks\n1: car drifting at a crowd\n' in txt, txt
 assert 'query: glacier 0\n0: a man climbing on rocks\n' in txt and 'line:' not in txt.split('query: glacier 0')[1].split('query:')[0], txt
 assert sm._describe({'title': 'File:Alex_Honnold_on_El_Capitan.jpg'}) == 'Alex Honnold on El Capitan'

@@ -19,6 +19,7 @@ TOPN_PRE, TOPN_REPLY, REPLY_GAP = 0.5, 5.0, 1.2   # topn: lead-in, longest reply
 VERIFY_TRIES = 2                    # fixable shortfalls the agent gets before the person is dropped
 EDIT_SLAM, EDIT_HOLD = 1.2, 0.5      # edit: seconds per stat slam (2 beats) and the hold before the tail
 EDIT_TAIL = 0.35                    # edit: share of the total that is the speech-free tail
+EDIT_SPEECH, EDIT_LEN = (14, 20), (26, 34)   # edit: seconds of speech and of the whole Short (about 30 s, live test from 2026-12-03; was 25-38 and 45-58)
 WPS = 2.3                           # casefile narration, words per second (measured: Kokoro bm_george 1.12 with sentence gaps 2.33)
 BLOCKED = re.compile(r'\b(super[- ]?injunctions?|injunctions?|anonymity orders?)\b', re.I)
 UNNAMED = re.compile(r'\ba (famous|well-known|high-profile|unnamed)\s+\w+', re.I)
@@ -358,7 +359,7 @@ def _v_edit(cx, sb):
     errs = cx.errs
     sid = sb.get('source')
     src = cx.source(sid, 'source')
-    lines = _check_list(errs, 'lines', sb.get('lines'), 6, 12)
+    lines = _check_list(errs, 'lines', sb.get('lines'), 4, 8)
     spans, prev = [], -1
     for i, q in enumerate(lines):
         r = src and cx.find(sid, q, f'lines[{i}]')
@@ -369,26 +370,26 @@ def _v_edit(cx, sb):
         prev = r[1]
         spans.append((q, r))
     speech = sum(_cut(r[1], r[2])[1] - _cut(r[1], r[2])[0] for _, r in spans)
-    if not errs and not 25 <= speech <= 38:
-        errs.append(f'speech {speech:.1f} s, must be 25 to 38 s')
+    if not errs and not EDIT_SPEECH[0] <= speech <= EDIT_SPEECH[1]:
+        errs.append(f'speech {speech:.1f} s, must be {EDIT_SPEECH[0]} to {EDIT_SPEECH[1]} s')
     drop = sb.get('dropLine')
     if not isinstance(drop, int) or not 0 <= drop < max(len(lines), 1):
         errs.append(f'dropLine: {drop!r} is not the index of one of the {len(lines)} lines')
     for i, s in enumerate(_check_list(errs, 'slams', sb.get('slams'), 2, 3)):
         if len(s.split()) > 5:
             errs.append(f'slams[{i}]: "{s}" has {len(s.split())} words, at most 5')
-    broll = _check_list(errs, 'broll', sb.get('broll'), 6, 12)
+    broll = _check_list(errs, 'broll', sb.get('broll'), 4, 8)
     for i, b in enumerate(broll):
         if not b.get('query') or not isinstance(b.get('line'), int) or not 0 <= b['line'] < len(lines):
             errs.append(f'broll[{i}]: needs a query and a line index')
-    tail = _check_list(errs, 'tail', sb.get('tail'), 6, 10)
+    tail = _check_list(errs, 'tail', sb.get('tail'), 4, 8)
     if errs:
         return None
     # the renderer holds the speech for the stat slams after the drop line (2 beats each) and a beat before the tail
     pred = (speech + EDIT_SLAM * len(sb['slams']) + EDIT_HOLD) / (1 - EDIT_TAIL)
-    if not 45 <= pred <= 58:
-        errs.append(f'predicted duration {pred:.1f} s, must be 45 to 58 s (speech {speech:.1f} s, {len(sb["slams"])} slams after the drop and a {EDIT_TAIL:.0%} edit-only tail): '
-                    + ('drop a line or shorten the speech' if pred > 58 else 'add a line'))
+    if not EDIT_LEN[0] <= pred <= EDIT_LEN[1]:
+        errs.append(f'predicted duration {pred:.1f} s, must be {EDIT_LEN[0]} to {EDIT_LEN[1]} s (speech {speech:.1f} s, {len(sb["slams"])} slams after the drop and a {EDIT_TAIL:.0%} edit-only tail): '
+                    + ('drop a line or shorten the speech' if pred > EDIT_LEN[1] else 'add a line'))
         return None
     cache = {}
     for q in [b['query'] for b in broll] + list(tail):
