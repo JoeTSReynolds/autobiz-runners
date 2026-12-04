@@ -75,6 +75,10 @@ with tempfile.TemporaryDirectory() as d:
     assert port == 'next' and [c['qid'] for c in out['candidates']] == ['Q2'] and not any('wikimedia' in u or 'wikidata' in u for u in calls), calls
     port, out, log = stages.people({'rejectedPeople': ['Q1', 'Q2', 'Q5', 'Q6']}, {}, d, state)
     assert port == 'missing' and out['candidates'] == [] and len(out['agentErrors']) == 1, out
+    # YouTube blocked this runner earlier in the run: end on 'invalid' (the workflow sends it to a skip), no lookups, nobody rejected
+    calls.clear()
+    port, out, log = stages.people({'youtubeBlocked': True, 'rejectedPeople': ['Q5']}, {}, d, state)
+    assert port == 'invalid' and calls == [] and 'YouTube' in log and out['candidates'] == [], (port, out, log)
     # the next run the same day skips people rejected today (the cloud would retry them 3x a day); yesterday's are back
     run2 = d / 'run2'; run2.mkdir()
     port, out, log = stages.people({}, {}, run2, state)
@@ -182,6 +186,8 @@ ytsrc.info_and_words = lambda vid, out_dir: fetched.append(vid) or (_ for _ in (
 d, (port, out, log) = plan('tribute')
 assert port == 'missing' and len(fetched) == 3 and slept == [], (fetched, slept)
 assert 'rejectedPeople' not in out and 'YouTube' in out['agentErrors'][0] and "Sign in to confirm you're not a bot" in out['agentErrors'][0], out
+# and the run stops there (live 2026-12-04: the route agent re-picked the same person 4 times, 15 min, then the run failed)
+assert out['youtubeBlocked'] is True, out
 ytsrc.info_and_words = fake_info
 d, (port, out, log) = plan('edit')
 assert port == 'next' and len(out['pool']) == 3 and len(set(fetched)) == 3  # edit: K = 3, minimum 1

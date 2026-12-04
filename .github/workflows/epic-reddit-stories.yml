@@ -128,6 +128,10 @@ jobs:
             umask 077
             printf '%s' "$YTDLP_COOKIES" | base64 -d | gunzip > "$RUNNER_TEMP/yt-cookies.txt"
             echo "YTDLP_COOKIES_FILE=$RUNNER_TEMP/yt-cookies.txt" >> "$GITHUB_ENV"
+            # Dead cookies look like YouTube blocking the runner (live 2026-12-04, for days): say so up front, but run anyway.
+            if ! out=$(timeout 90 yt-dlp --cookies "$RUNNER_TEMP/yt-cookies.txt" --flat-playlist -I 1 --print id :ythistory 2>&1) || printf '%s' "$out" | grep -qiE 'no longer valid|login details'; then
+              echo "::warning::The yt-dlp cookies (secret YTDLP_COOKIES) are not signed in, so YouTube may block this run. Re-export them (docs/cloud-runner.md). yt-dlp said: $(printf '%s' "$out" | tail -c 300 | tr '\n' ' ')"
+            fi
           fi
       - name: "Run Epic Reddit Stories"
         env:

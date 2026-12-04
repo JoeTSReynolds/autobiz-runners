@@ -135,6 +135,10 @@ def _trending(rows, day, skip):
 
 def people(job, cfg, run, state):
     now = today()
+    # mediaplan found YouTube blocking this runner: another person would hit the same wall, so the run ends here (port 'invalid'
+    # goes to a skip in the workflow) and nobody is rejected (live 2026-12-04: 4 picks of one person, 15 min, then a failed run)
+    if job.get('youtubeBlocked'):
+        return 'invalid', {'candidates': []}, 'YouTube is blocking this runner: no Short this run'
     if (job.get('want') or {}).get('person'):
         return _wanted(job, now)
     # people rejected today stay out of later runs today: the cloud runs 3x a day and would fail on them again
@@ -250,7 +254,7 @@ def mediaplan(job, cfg, run, state):
         failed = failed + [err] if err else []
         if len(failed) == 3 and not pool:   # YouTube is blocking the runner, not this person: keep them for the next run
             why = f"YouTube gave no info for 3 sources in a row, yt-dlp says: {failed[-1].splitlines()[-1][:200]}"
-            return 'missing', {**out, 'agentErrors': [f"{person['name']} skipped at mediaplan: {why}"]}, why
+            return 'missing', {**out, 'youtubeBlocked': True, 'agentErrors': [f"{person['name']} skipped at mediaplan: {why}"]}, why
         words = transcripts.clean(words)
         if not words: continue
         meta = dict(id=e['id'], title=e['title'], channel=e.get('channel', ''), duration=round(e['duration']), uploaded=e.get('upload_date') or (info or {}).get('upload_date', ''))

@@ -2289,6 +2289,147 @@
       }
     },
     {
+      "id": "text-check",
+      "name": "Text check",
+      "description": "Refuses agent-written text that matches banned patterns: the reasons go on the job as agentErrors and the job leaves by invalid.",
+      "kind": "text-check",
+      "version": 1,
+      "fields": [
+        {
+          "key": "fields",
+          "label": "Fields (dotted job paths)",
+          "type": "json",
+          "default": [
+            "meta.title",
+            "meta.description"
+          ]
+        },
+        {
+          "key": "rules",
+          "label": "Rules ({ pattern: regex source, message })",
+          "type": "json",
+          "default": []
+        }
+      ],
+      "defaults": {
+        "fields": [
+          "meta.title",
+          "meta.description"
+        ],
+        "rules": []
+      },
+      "outputs": [
+        {
+          "id": "next",
+          "label": "Next"
+        },
+        {
+          "id": "invalid",
+          "label": "invalid"
+        }
+      ],
+      "logging": {
+        "enabled": true,
+        "onSuccess": "{module} completed: {output}",
+        "onFail": "{module} failed: {error}"
+      }
+    },
+    {
+      "id": "title-pick",
+      "name": "Title style pick",
+      "description": "Picks a title style from the options, weighted by how this channel's past titles of each style performed, and adds it and the numbers behind it to the job.",
+      "kind": "title-pick",
+      "version": 1,
+      "fields": [
+        {
+          "key": "channelHandle",
+          "label": "Channel handle",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "options",
+          "label": "Options (\"name: instruction\")",
+          "type": "json",
+          "default": [
+            "says: Quote the speaker with the word \"says\", e.g. \"<Name> says <the claim>\".",
+            "question: Ask the question the viewer wants answered, ending with a question mark.",
+            "statement: State what happened in one plain sentence, no question and no quote.",
+            "cutoff: Start a quote or sentence and cut it off with an ellipsis so the viewer must watch for the end."
+          ]
+        },
+        {
+          "key": "recent",
+          "label": "Recent uploads to read",
+          "type": "number",
+          "default": 60
+        },
+        {
+          "key": "minAgeHours",
+          "label": "Ignore uploads younger than (hours)",
+          "type": "number",
+          "default": 36
+        },
+        {
+          "key": "flopViews",
+          "label": "Views that count as pushed",
+          "type": "number",
+          "default": 100
+        },
+        {
+          "key": "minSamples",
+          "label": "Fewest titles a style needs",
+          "type": "number",
+          "default": 5
+        },
+        {
+          "key": "explore",
+          "label": "Chance of a random pick (0-1)",
+          "type": "number",
+          "default": 0.2
+        },
+        {
+          "key": "outputKey",
+          "label": "Output key",
+          "type": "string",
+          "default": "titleStyle"
+        },
+        {
+          "key": "statsKey",
+          "label": "Stats key",
+          "type": "string",
+          "default": "titleStats"
+        }
+      ],
+      "defaults": {
+        "channelHandle": "",
+        "options": [
+          "says: Quote the speaker with the word \"says\", e.g. \"<Name> says <the claim>\".",
+          "question: Ask the question the viewer wants answered, ending with a question mark.",
+          "statement: State what happened in one plain sentence, no question and no quote.",
+          "cutoff: Start a quote or sentence and cut it off with an ellipsis so the viewer must watch for the end."
+        ],
+        "recent": 60,
+        "minAgeHours": 36,
+        "flopViews": 100,
+        "minSamples": 5,
+        "explore": 0.2,
+        "outputKey": "titleStyle",
+        "statsKey": "titleStats"
+      },
+      "outputs": [
+        {
+          "id": "next",
+          "label": "Next"
+        }
+      ],
+      "logging": {
+        "enabled": true,
+        "onSuccess": "{module} completed: {output}",
+        "onFail": "{module} failed: {error}"
+      }
+    },
+    {
       "id": "newsroom-short",
       "name": "Newsroom Short",
       "description": "Picks a story from a lane's feeds, verifies its facts against the source pages, finds free-licence images, writes a storyboard from pre-built animated blueprints, then voices and renders it. Leaves by Done with short, meta, pick and storyboard on the job, or by Failed when no story or storyboard survives the retries.",
