@@ -36,11 +36,11 @@ ECHO_DX, ECHO_GROW, ECHO_BG = 0.07, 0.04, 0.7    # still subject: copy j sits j 
 DUO = (((20, 10, 80), (0, 230, 255)), ((60, 0, 40), (255, 80, 200)), ((0, 20, 60), (90, 200, 255)), ((40, 10, 0), (255, 170, 40)))   # (shadow, light)
 NEON = ((0, 220, 255), (255, 60, 200), (120, 120, 255))
 DOT_PERIOD = 6.0
-GRADES = (  # (rgb gain, saturation, contrast): warm orange, teal-cyan, cold desaturated blue, neutral punchy
-    ((1.15, 1.0, 0.80), 1.20, 0.35),
-    ((0.82, 1.04, 1.18), 1.15, 0.35),
+GRADES = (  # (rgb gain, saturation, contrast): warm, teal, cold desaturated blue, neutral punchy; no saturation boost (owner 2026-12-05: too saturated)
+    ((1.04, 1.0, 0.95), 1.0, 0.25),
+    ((0.93, 1.02, 1.07), 1.0, 0.25),
     ((0.88, 0.97, 1.15), 0.65, 0.30),
-    ((1.0, 1.0, 1.0), 1.35, 0.45),
+    ((1.0, 1.0, 1.0), 1.0, 0.35),
 )
 
 

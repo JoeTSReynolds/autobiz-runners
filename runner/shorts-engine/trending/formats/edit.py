@@ -23,7 +23,7 @@ TAIL_S, PRE_BEATS, HOLD_MIN = 8.0, 3, 0.15
 TAIL_ACC = 2.0                                  # tail: 2-beat shots for the first TAIL_ACC s, 1-beat after; only the final beat stutters (4 quarter shots)
 TAIL_BIG = ["matte", "flashblur", "frame", "spin"]   # downbeat cuts, in turn
 TAIL_SMALL = ["whip", "punch"]                       # other cuts, alternating
-FRY = True                                      # enhance look on every frame
+FRY = False                                     # deep-fried enhance look on every frame: off, owner 2026-12-05 found it too saturated
 TR_FRAMES = {"whip": 4, "punch": 4, "stutter": 3}  # transition length in frames; the rest take 8
 BEAT_PULSE = 0.2                                # montage looks flare on each beat and settle over this many s
 XFADE = 0.03                                    # audio fade at each filler cut
@@ -36,7 +36,7 @@ MOVE_BLUR = 14.0      # radial blur span = zoom change per frame * this * k (cam
 PULSE_BLUR = 0.07     # extra radial span at a full pulse
 CHROMA_PX, CHROMA_PULSE = 4.0, 16.0   # RGB split in px: CHROMA_PX * k + CHROMA_PULSE * pulse
 GLOW, GLOW_PULSE, GLOW_TINT = 0.30, 0.22, (0.85, 1.0, 1.25)   # bloom strength (k, pulse) and its cool tint (r, g, b)
-SAT, CON = 0.30, 0.14                 # grade rising to x(1 + SAT) saturation and x(1 + CON) contrast at k = 1
+SAT, CON = 0.0, 0.07                  # grade rising to x(1 + SAT) saturation and x(1 + CON) contrast at k = 1
 MIN_SHOT = 0.3                         # no speech shot shorter than this (a sliver is absorbed by the shot before it)
 # Speed ramp on b-roll and tail shots: source speed starts at RAMP_FAST, eases down to RAMP_SLOW by RAMP_IN s, stays there, then eases
 # back up to RAMP_FAST over the last RAMP_OUT s (shots shorter than both scale the ramps). Camera moves on images follow the same curve.
@@ -45,7 +45,7 @@ SPEED_BLUR = 0.06     # radial blur span at full RAMP_FAST speed (on top of MOVE
 FACE_MAX = 0.48       # the speaker's face is at most this share of the frame width
 RMS_HOP, IN_WIN, OUT_WIN, FADE = 0.02, (-0.35, 0.1), (-0.05, 0.35), 0.015   # audio cut search (s): quietest frame near the planned point; join fade. OUT_WIN starts at -0.05: an earlier out point clipped word endings ("obsessed")
 JOIN_GAP = 0.3                         # lines closer than this in the source play on with no cut
-GRADE = "eq=contrast=1.12:saturation=1.12:brightness=-0.02,unsharp=5:5:0.7"
+GRADE = "eq=contrast=1.12:saturation=1.0:brightness=-0.02,unsharp=5:5:0.7"
 
 
 # ------------------------------------------------------------------ schedule (pure)

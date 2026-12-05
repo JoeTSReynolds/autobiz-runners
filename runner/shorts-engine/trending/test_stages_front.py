@@ -67,6 +67,7 @@ with tempfile.TemporaryDirectory() as d:
     # a published Short does not hide the person: the route agent sees it and the formats still open (no second edit this month)
     assert a['covered'] == [{'format': 'edit', 'date': '2026-10-26', 'title': 'Old edit', 'angle': 'a story'}] and 'edit' not in a['formats'], a
     assert 'topn' in a['formats'] and b['formats'] == ['tribute'] and b['covered'] == [], b
+    assert 'casefile' not in a['formats'], a['formats']  # case files are off: never offered to the route agent
     assert [h['domain'] for h in a['headlines']] == ['bbc.co.uk', 'theguardian.com', 'dailymail.co.uk'] and a['headlines'][0]['outlet'] == 'BBC News'
     assert not any(t in u for u in calls for t in ('Carl_Thing', 'Dan_Covered', 'Eve_Rejected', 'Main_Page', 'Special:')), 'skipped titles must cost nothing'
     # a retry in the same run reuses the trending list: no Wikimedia calls again (live 2026-11-10: 103 s, 35 s, 23 s re-fetching)
@@ -131,12 +132,17 @@ port, out, _ = route({'qid': 'Q99', 'format': 'topn', 'queries': ['q']})
 assert port == 'invalid' and 'Q99' in out['agentErrors'][0]
 port, out, _ = route({'qid': 'Q1', 'format': 'topn'}, rej=['Q1'])
 assert port == 'invalid'
+# case files are off (owner, 2026-12-05): refused even when the agent picks one; the rules below run with them switched back on
+port, out, _ = route({'qid': 'Q1', 'format': 'casefile', 'queries': ['q']})
+assert port == 'invalid' and 'casefile' in out['agentErrors'][0] and 'off' in out['agentErrors'][0], out
+_off, stages.FORMATS_OFF = stages.FORMATS_OFF, frozenset()
 port, out, _ = route({'qid': 'Q1', 'format': 'casefile', 'queries': ['q']}, cands=(dict(ALICE, headlines=ALICE['headlines'][:1] + ALICE['headlines'][2:]), b))
 assert port == 'invalid' and 'allowlisted' in out['agentErrors'][0], out  # BBC only; the Mail is not on the list
 port, out, _ = route({'qid': 'Q1', 'format': 'casefile', 'queries': ['q']})
 assert port == 'next' and out['format'] == 'casefile'
 port, out, _ = route({'qid': 'Q1', 'format': 'casefile', 'queries': ['q'], 'articles': [{'url': 'https://www.ft.com/x', 'outlet': 'FT'}]}, cands=(dict(ALICE, headlines=ALICE['headlines'][:1]), b))
 assert port == 'next', out  # BBC headline + FT article = 2 allowlisted outlets
+stages.FORMATS_OFF = _off
 port, out, _ = route({'qid': 'Q1', 'format': 'nonsense'})
 assert port == 'invalid'
 # a format that would repeat a published Short is refused at route too (the agent may ignore `formats`); a chosen person is not

@@ -133,6 +133,9 @@ def _trending(rows, day, skip):
     return kept
 
 
+FORMATS_OFF = frozenset({'casefile'})   # formats the owner switched off: never offered, refused if picked (case files off since 2026-12-05)
+
+
 def people(job, cfg, run, state):
     now = today()
     # mediaplan found YouTube blocking this runner: another person would hit the same wall, so the run ends here (port 'invalid'
@@ -159,7 +162,7 @@ def people(job, cfg, run, state):
     cache.write_text(json.dumps(kept))
     for c in kept:   # earlier Shorts of the person: shown to the route agent, and the formats that would not repeat one
         c['covered'] = [{k: e.get(k) for k in ('format', 'date', 'title', 'angle')} for e in covered if e.get('qid') == c['qid']]
-        fmts = ['tribute'] if pp.died_recently(c['died'], now) else [f for f in formats.FORMATS if f != 'tribute']
+        fmts = ['tribute'] if pp.died_recently(c['died'], now) else [f for f in formats.FORMATS if f != 'tribute' and f not in FORMATS_OFF]
         c['formats'] = [f for f in fmts if not pp.repeat_block(c['qid'], f, covered, c['headlines'], now)]
     kept = [c for c in kept if c['formats']]
     cands = sorted(kept, key=lambda c: -c['views'] * min(c['spike'] or 1, 10))[:10]
@@ -176,6 +179,7 @@ def route(job, cfg, run, state):
     if qid not in cands: return bad(f'{qid} is not one of the candidates')
     if qid in job.get('rejectedPeople', []): return bad(f'{qid} was rejected already; pick someone else')
     if fmt not in formats.FORMATS: return bad(f'unknown format {fmt!r}; use one of {sorted(formats.FORMATS)}')
+    if fmt in FORMATS_OFF or (job.get('want') or {}).get('format') in FORMATS_OFF: return bad(f'the {fmt if fmt in FORMATS_OFF else job["want"]["format"]} format is off; pick another format')
     want = (job.get('want') or {}).get('format')
     if want in formats.FORMATS and fmt != want:   # a chosen format wins over the agent's; the rules below still apply
         fmt = want

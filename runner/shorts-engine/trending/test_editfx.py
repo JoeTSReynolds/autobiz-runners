@@ -120,6 +120,11 @@ assert e2[H // 2, W // 4 - W // 5 + 5, 2] > e2[H // 2, W // 4 - W // 5 + 5, 0] +
 sw = [editfx.look('swap', photo, m_in, hist=[], bgs=bgs, t=0.0, pulse=0.0, n=k) for k in (0, 1)]
 assert mad(sw[0][outer], sw[1][outer]) > 10   # a new background every beat
 
+# owner 2026-12-05: shot grades tint but never push saturation up (the old look was too saturated)
+sat = lambda f: cv2.cvtColor(f, cv2.COLOR_RGB2HSV)[..., 1].mean()
+for i in range(4):
+    assert sat(editfx.grade(photo, i)) <= sat(photo) * 1.10, (i, sat(editfx.grade(photo, i)), sat(photo))
+
 h = editfx.halftone(photo)
 assert h.shape == photo.shape and 0 < mad(h, photo) < 15
 

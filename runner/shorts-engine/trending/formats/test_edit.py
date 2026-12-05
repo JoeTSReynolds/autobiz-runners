@@ -233,7 +233,7 @@ assert all(f in real for k, f in used if k == "T") and any(k == "B" and f in rea
 assert "Footage: https://www.youtube.com/watch?v=f0 (Movieclips)" in out["credits"]
 assert seen and all(k.get("ref") is not None and k.get("models") == "/nonexistent" for k in seen), seen  # ref and models reach every track call
 # effects: fry once per output frame; transitions only for tail kinds, each starting from the previous shot's last pre-_tail_fx frame
-assert n_fry[0] == tot[0] == len(tail_in), (n_fry, tot, len(tail_in))
+assert n_fry[0] == 0 and tot[0] == len(tail_in), (n_fry, tot, len(tail_in))   # owner 2026-12-05: no deep-fried look, it was too saturated
 got = {c[0] for c in tr_calls}
 want = set(edit.TAIL_BIG + edit.TAIL_SMALL + ["stutter"])
 assert got <= want and got >= want - {"stutter"} and tr_calls, (got, want)
@@ -315,4 +315,11 @@ assert a2_ == [] and e2_ == 7.4, (e2_, a2_)   # stops before "and": unchanged
 long_ = W_(*[(f"w{k}", 7.0 + 0.3 * k, 7.0 + 0.3 * k + 0.3) for k in range(12)])
 e3_, a3_ = edit.phrase_end(long_, 7.1, max_ext=1.2)
 assert e3_ <= 8.3 + 1e-6 and len(a3_) >= 2, (e3_, a3_)   # capped at end + max_ext
+# owner 2026-12-05: no saturation boost anywhere in an edit (speech grade, tail build-up; its mild contrast may add a little)
+import re as _re
+assert all(float(v) <= 1.0 for v in _re.findall(r"saturation=([\d.]+)", edit.GRADE)), edit.GRADE
+_rng = np.random.default_rng(1)
+_img = (_rng.random((edit.H, edit.W, 3)) * 200 + 20).astype(np.uint8)
+_sat = lambda f: _fx_.cv2.cvtColor(f, _fx_.cv2.COLOR_RGB2HSV)[..., 1].mean()
+assert _sat(edit._tail_fx(_img, 1.0, 0.0, 0.0)) <= _sat(_img) * 1.06, (_sat(edit._tail_fx(_img, 1.0, 0.0, 0.0)), _sat(_img))
 print("ok")
