@@ -89,6 +89,13 @@ with tempfile.TemporaryDirectory() as d:
     run3 = d / 'run3'; run3.mkdir()
     port, out, log = stages.people({}, {}, run3, state)
     assert port == 'next' and [c['qid'] for c in out['candidates']] == ['Q1', 'Q2'], out
+    # cfg formats limits the offered formats; a recently-died person has only tribute, so drops out unless it is allowed
+    run4 = d / 'run4'; run4.mkdir()
+    port, out, log = stages.people({}, {'formats': 'topn'}, run4, state)
+    assert port == 'next' and [c['qid'] for c in out['candidates']] == ['Q1'] and out['candidates'][0]['formats'] == ['topn'], out
+    run5 = d / 'run5'; run5.mkdir()
+    port, out, log = stages.people({}, {'formats': 'topn, tribute'}, run5, state)
+    assert [c['qid'] for c in out['candidates']] == ['Q1', 'Q2'] and out['candidates'][1]['formats'] == ['tribute'], out
 
 # ---- a chosen person (run input want: {person: name or Qid, format}): one candidate, no spike or covered filter
 calls.clear()
@@ -126,6 +133,15 @@ assert w({'qid': 'Q1', 'format': 'edit', 'queries': ['q']}, 'tribute')[0] == 'in
 assert w({'qid': 'Q2', 'format': 'tribute', 'queries': ['q']}, 'topn')[1]['format'] == 'tribute'  # died: tribute
 port, out, _ = route({'qid': 'Q2', 'format': 'topn', 'queries': ['q']})
 assert port == 'next' and out['format'] == 'tribute', out  # recent death overrides the agent
+# cfg formats: a format outside the list is refused, and so is a recent death when tribute is not allowed
+r = lambda pick, allowed, **job: stages.route({'pick': pick, 'candidates': [ALICE, b], **job}, {'formats': allowed}, Path('.'), Path('.'))
+port, out, _ = r({'qid': 'Q1', 'format': 'edit', 'queries': ['q']}, 'topn')
+assert port == 'invalid' and 'edit is not an allowed format' in out['agentErrors'][0] and 'allowed: topn' in out['agentErrors'][0], out
+assert r({'qid': 'Q1', 'format': 'topn', 'queries': ['q']}, 'topn')[0] == 'next' and r({'qid': 'Q1', 'format': 'topn', 'queries': ['q']}, '')[0] == 'next'
+assert r({'qid': 'Q1', 'format': 'edit', 'queries': ['q']}, 'topn', want={'format': 'topn'})[0] == 'next'   # want.format counts, not the agent's pick
+port, out, _ = r({'qid': 'Q2', 'format': 'topn', 'queries': ['q']}, 'topn')
+assert port == 'invalid' and 'tribute is not an allowed format' in out['agentErrors'][0], out
+assert r({'qid': 'Q2', 'format': 'topn', 'queries': ['q']}, 'topn,tribute')[1]['format'] == 'tribute'
 port, out, _ = route({'qid': 'Q1', 'format': 'tribute', 'queries': ['q']})
 assert port == 'invalid' and 'recent death' in out['agentErrors'][0]
 port, out, _ = route({'qid': 'Q99', 'format': 'topn', 'queries': ['q']})

@@ -15,7 +15,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Check YouTube token for NoWayClipsHQ
         env:
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/autobiz/apt
-          key: tools-apt-dde914990a19-${{ steps.apt-week.outputs.week }}-${{ runner.os }}-${{ runner.arch }}
+          key: tools-apt-971082cd9a80-${{ steps.apt-week.outputs.week }}-${{ runner.os }}-${{ runner.arch }}
       - uses: actions/cache@v4
         with:
           path: ~/.cache/autobiz/pipx
@@ -58,15 +58,19 @@ jobs:
         with:
           path: runner/node_modules
           key: tools-runner-node24-${{ hashFiles('runner/package.json') }}-${{ runner.os }}-${{ runner.arch }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: tools-playwright-${{ hashFiles('runner/package.json') }}-${{ runner.os }}
       - name: Install tools
-        timeout-minutes: 10
+        timeout-minutes: 25
         run: |
           (docker pull -q brainicism/bgutil-ytdlp-pot-provider:2.0.2-node > /dev/null 2>&1 &)
           bash runner/warp.sh repo
           a="$HOME/.cache/autobiz/apt"
           mkdir -p "$a/archives/partial" "$a/lists/partial"
           APT="-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=3 -o DPkg::Lock::Timeout=180 -o Dir::Cache::Archives=$a/archives -o Dir::State::Lists=$a/lists"
-          PKGS='fonts-roboto-unhinted ffmpeg privoxy cloudflare-warp fonts-noto-color-emoji fonts-unifont xfonts-cyrillic xfonts-scalable fonts-liberation fonts-ipafont-gothic fonts-wqy-zenhei fonts-tlwg-loma-otf fonts-freefont-ttf'
+          PKGS='fonts-roboto-unhinted ffmpeg privoxy cloudflare-warp espeak-ng xvfb fonts-noto-color-emoji fonts-unifont libfontconfig1 libfreetype6 xfonts-cyrillic xfonts-scalable fonts-liberation fonts-ipafont-gothic fonts-wqy-zenhei fonts-tlwg-loma-otf fonts-freefont-ttf libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2'
           # A cache hit installs from the cached lists and packages without the mirror; a miss or a stale cache updates first.
           if ! sudo apt-get $APT install -y -qq --no-download $PKGS > /dev/null 2>&1; then
             sudo apt-get $APT update -qq
@@ -81,16 +85,29 @@ jobs:
           fi
           echo "$PIPX_BIN_DIR" >> "$GITHUB_PATH"
           if [ ! -d runner/node_modules ]; then npm install --prefix runner --no-audit --no-fund; fi
+          npx --prefix runner playwright install chromium
       - uses: actions/cache@v4
         with:
-          path: .venv-video
-          key: video-venv-py3.12-numpy-2.5.3-opencv-python-headless-5.0.0.93-pillow-12.3.0-${{ runner.os }}-${{ runner.arch }}
-      - name: Install video tools
+          path: ~/.cache/huggingface
+          key: shorts-kokoro-82m-v1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/hyperframes
+            ~/.npm/_npx
+          key: shorts-hyperframes-0.8.174-${{ runner.os }}
+      - uses: actions/cache@v4
+        with:
+          path: .venv-shorts
+          key: shorts-venv-py3.12-torch-2.11.0-kokoro-0.9.4-misaki-0.9.4-numpy-2.5.3-sm-3.8.0-opencv-python-headless-5.0.0.93-pillow-12.3.0-onnxruntime-1.31.1-${{ runner.os }}-${{ runner.arch }}
+      - name: Install shorts tools
         run: |
-          if [ ! -x .venv-video/bin/python ]; then
-            python3.12 -m venv .venv-video
-            .venv-video/bin/pip install --quiet numpy==2.5.3 opencv-python-headless==5.0.0.93 pillow==12.3.0
+          if [ ! -x .venv-shorts/bin/python ]; then
+            python3.12 -m venv .venv-shorts
+            .venv-shorts/bin/pip install --quiet torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+            .venv-shorts/bin/pip install --quiet kokoro==0.9.4 misaki==0.9.4 numpy==2.5.3 https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl opencv-python-headless==5.0.0.93 pillow==12.3.0 onnxruntime==1.31.1
           fi
+          npx --yes hyperframes@0.8.174 browser ensure
       - name: Start Cloudflare WARP for yt-dlp
         run: bash runner/warp.sh start
       - name: Start the PO token provider for yt-dlp
@@ -110,7 +127,7 @@ jobs:
             state/nowayclips/
             state-nowayclips-4
       - name: Restore business assets
-        run: mkdir -p data/state/businesses/b9cb6158-3145-4fb3-8f75-0265659bb79b && cp -R businesses/nowayclips/state/. data/state/businesses/b9cb6158-3145-4fb3-8f75-0265659bb79b/
+        run: mkdir -p data/state/businesses/b9cb6158-3145-4fb3-8f75-0265659bb79b && cp -R businesses/nowayclips/state/. data/state/businesses/b9cb6158-3145-4fb3-8f75-0265659bb79b/ && cp -Rn businesses/nowayclips/seed/. data/state/businesses/b9cb6158-3145-4fb3-8f75-0265659bb79b/
       - name: Write credentials for NoWayClipsHQ
         env:
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_NOWAYCLIPSHQ }}
@@ -141,7 +158,14 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           YOUTUBE_DATA_API_CLIENT_ID: ${{ secrets.YOUTUBE_DATA_API_CLIENT_ID }}
           YOUTUBE_DATA_API_CLIENT_SECRET: ${{ secrets.YOUTUBE_DATA_API_CLIENT_SECRET }}
-          AUTOBIZ_PYTHON: ${{ github.workspace }}/.venv-video/bin/python
+          AUTOBIZ_PYTHON: ${{ github.workspace }}/.venv-shorts/bin/python
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NEWSROOM_SITE_CLOUDFLARE_PROJECT: ${{ secrets.NEWSROOM_SITE_CLOUDFLARE_PROJECT }}
+          JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
+          ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
         run: node runner/runner.mjs businesses/nowayclips/business.json --data data
       - name: Forget credentials and browser caches before saving state
         if: always()

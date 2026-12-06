@@ -22,7 +22,7 @@
           "moduleId": "start",
           "position": {
             "x": 630,
-            "y": 121
+            "y": 1273
           },
           "config": {}
         },
@@ -30,8 +30,8 @@
           "id": "find-trending",
           "moduleId": "media-fetch",
           "position": {
-            "x": 1220,
-            "y": 121
+            "x": 2400,
+            "y": 1838
           },
           "config": {
             "mode": "search",
@@ -76,8 +76,8 @@
           "id": "choose-episode",
           "moduleId": "agent",
           "position": {
-            "x": 1515,
-            "y": 40
+            "x": 2695,
+            "y": 384
           },
           "config": {
             "prompt": "You pick one long video for a YouTube Shorts channel that posts celebrity drama from trending podcasts and interviews. Its clips do best when a famous celebrity, musician, athlete, influencer or streamer calls out, exposes or reveals something about another famous person, or confesses something about fame, money, dating or a feud that people argue about in the comments. They do worst when the guest is little known, the topic is niche, or the talk is about politics: skip politicians, political commentators, elections and policy debates. `candidates` are this week's most-viewed long videos (`views`, `duration` in seconds). `drama` is web research on this week's biggest celebrity drama stories (`stories`); candidates include their full episodes when YouTube has them, and the latest episodes of celebrity podcasts and chat shows. Rank the candidates: first the episode where a story in `drama` happened, the bigger story first: its title must name the story's person (`who`), not just the show, or it is not that episode, so move on to the next story; then a famous celebrity guest who is in the news right now; then views per day (`velocity`); choose the top one. It must be in English and a conversation between people: a podcast, interview or chat show. Skip news coverage, election results, live streams, sport commentary or match analysis, music performances, video essays and anything not in English. Never choose an episode whose main subject is one of these banned topics. YouTube stops showing Shorts on these topics, so never pick one: vaccines, COVID or medical-treatment claims; sexual assault, rape, child abuse, sex crimes or Epstein; murders, killings, executions, autopsies or assassination theories; drug use; a claim that blames a whole ethnic or religious group. Everything else people fight about is fine, including Israel and Jews, race, trans issues, Trump and crude comedy. Never choose an id listed in `rejectedSources`. If `agentErrors` is present, your previous answer was rejected for those reasons; fix them. Return only JSON: the chosen candidate copied exactly, with its `id`, `url`, `title`, `channel`, `duration` and `views`, plus `why` (one sentence) and `story`: when it is the episode of a story in `drama`, that story's `who` and `said` in one sentence; otherwise an empty string.",
@@ -101,8 +101,8 @@
           "id": "get-transcript",
           "moduleId": "media-fetch",
           "position": {
-            "x": 925,
-            "y": 477
+            "x": 1810,
+            "y": 431
           },
           "config": {
             "mode": "captions",
@@ -118,8 +118,8 @@
           "id": "pick-moment",
           "moduleId": "agent",
           "position": {
-            "x": 1220,
-            "y": 637
+            "x": 2105,
+            "y": 484
           },
           "config": {
             "prompt": "You pick the payoff of a story-style YouTube Short, for a channel that posts celebrity drama from podcasts and interviews, from the episode in `source`. `hotspots` holds the parts viewers reacted to most: each `##` header gives a time range in seconds and why it is hot (replay = YouTube's most-replayed graph, laughs = laughter in the captions, comment = a top comment pointing at that time); the lines under it are `[start-end] sentence` in seconds, and `>>` marks a speaker change. If the header says no hotspots were found, the whole transcript follows instead. If `source.story` is not empty, this Short is about that story: pick the moment where it is said or argued about. Only when the transcript has no such moment, pick the single most dramatic celebrity moment instead: the line viewers would argue about in the comments, such as calling out, exposing or dissing another famous person, a story about a feud or beef, a confession about fame, money or dating, or a wild claim about someone famous. Skip political talk. Prefer comment hotspots, where viewers are already reacting. A laugh alone is not enough. 12 to 25 seconds, starting at a sentence's start time and ending at a sentence's end time (use the times shown). End it only after the other person's response and any laughter or reaction have fully played out, usually 4 to 10 seconds after the punchline. YouTube stops showing Shorts on these topics, so never pick one: vaccines, COVID or medical-treatment claims; sexual assault, rape, child abuse, sex crimes or Epstein; murders, killings, executions, autopsies or assassination theories; drug use; a claim that blames a whole ethnic or religious group. Everything else people fight about is fine, including Israel and Jews, race, trans issues, Trump and crude comedy. Avoid ad reads, sponsor segments, intros and outros. If `agentErrors` is present, your previous answer was rejected for those reasons; fix them. Return only JSON: {\"start\": number, \"end\": number, \"hook\": \"at most 6 words, names who is talking if known\", \"quote\": \"the most quotable words said inside the moment, copied exactly from the transcript, at most 12 words\", \"why\": \"one sentence\"}.",
@@ -144,8 +144,8 @@
           "id": "edit-short",
           "moduleId": "video-edit",
           "position": {
-            "x": 630,
-            "y": 725
+            "x": 1810,
+            "y": 646
           },
           "config": {
             "mode": "story",
@@ -153,24 +153,26 @@
             "headlineSize": 76,
             "headlineStyle": "box",
             "headlineEmoji": "loudly crying face",
-            "headlineFont": "Roboto"
+            "headlineFont": "Roboto",
+            "boxFaces": true
           }
         },
         {
           "id": "write-metadata",
           "moduleId": "agent",
           "position": {
-            "x": 1220,
-            "y": 779
+            "x": 2105,
+            "y": 255
           },
           "config": {
-            "prompt": "Write YouTube Shorts metadata for a clip from the episode in `source` (`source.title`, `source.channel`). `story.headline` is the on-screen headline and `moment.why` says why the moment was chosen. Write the title in the style given by `titleStyle` (the style's name, a colon, then how to write it). The title is a mystery: a tiny, vague reaction that makes people tap to find out what happened. It says how the moment feels, never what happened: no quote, no claim, no topic, no details. Usually no name; name one person (or \"the <name> situation\") only when the name alone makes people curious. 2 to 6 words, at most 35 characters including the emoji. Write it like a person reacting, in sentence case, with no word in capitals; end it however feels natural (a … only when the style asks for it or the vibe trails off). Find fresh words every time: titles like \"This is insane…\", \"I can't believe this.\" or \"The <name> situation is crazy…\" only show the feel; never reuse their words, and never fall back on the same few reactions (wild, crazy, insane) every time. At most one emoji at the end, only 😭 😬 😳 👀 💀, or none. The title must still be honest: the clip has to be as surprising, funny or wild as it suggests. The clip must deliver what the title says. Return only JSON: {\"title\": \"2 to 6 words, at most 35 characters including the emoji, in the `titleStyle` style, no hashtags\", \"titlePattern\": \"the name of `titleStyle`\", \"description\": \"2 to 3 sentences: a first line that names who is talking and the situation in plain words (the title does not, so search finds the Short through this), then what is said and by whom, then a last line crediting the source exactly as: Source: <source.title> - <source.channel> <source.url>. No filler such as 'the comments are split' or 'decide for yourself'. No hashtags in the description.\", \"hashtags\": [\"6 to 10 words without the # sign: shorts, podcast, the show name, the guest, the host, the topic; letters and digits only, no spaces\"], \"tags\": [\"5 to 8 lowercase search keywords including the show and the guest\"], \"thumbnailText\": \"at most 3 words, uppercase, the reaction a viewer would have\"}. If `agentErrors` is present, fix those problems.",
+            "prompt": "Write YouTube Shorts metadata for a clip from the episode in `source` (`source.title`, `source.channel`). `short.text` is the exact caption text shown on screen and `short.headline` the headline over the Short; `moment.why` says why the moment was chosen. YouTube's captions mishear names (Druski as \"Drew Carey\"): take every name from `source.title`, `source.channel` and `source.story`, never from a caption alone. `recentTitles` are the channel's last 5 titles: do not reuse their words, their opening word or their emoji. Write the title in the style given by `titleStyle` (the style's name, a colon, then how to write it). The title is a mystery: a tiny, vague reaction that makes people tap to find out what happened. It says how the moment feels, never what happened: no quote, no claim, no topic, no details. Usually no name; name one person (or \"the <name> situation\") only when the name alone makes people curious. 2 to 6 words, at most 35 characters including the emoji. Write it like a person reacting, in sentence case, with no word in capitals; end it however feels natural (a … only when the style asks for it or the vibe trails off). Find fresh words every time: titles like \"This is insane…\", \"I can't believe this.\" or \"The <name> situation is crazy…\" only show the feel; never reuse their words, and never fall back on the same few reactions (wild, crazy, insane) every time. At most one emoji at the end, only 😭 😬 😳 👀 💀, or none. The title must still be honest: the clip has to be as surprising, funny or wild as it suggests. The clip must deliver what the title says. Return only JSON: {\"title\": \"2 to 6 words, at most 35 characters including the emoji, in the `titleStyle` style, no hashtags\", \"titlePattern\": \"the name of `titleStyle`\", \"description\": \"2 to 3 sentences: a first line that names who is talking and the situation in plain words (the title does not, so search finds the Short through this), then what is said and by whom, only as `short.text` shows it (praise stays praise and a joke stays a joke: never turn a compliment or a description into an attack), then a last line crediting the source exactly as: Source: <source.title> - <source.channel> <source.url>. No filler such as 'the comments are split' or 'decide for yourself'. No hashtags in the description.\", \"hashtags\": [\"6 to 10 words without the # sign: shorts, podcast, the show name, the guest, the host, the topic; letters and digits only, no spaces\"], \"tags\": [\"5 to 8 lowercase search keywords including the show and the guest\"], \"thumbnailText\": \"at most 3 words, uppercase, the reaction a viewer would have\"}. If `agentErrors` is present, fix those problems.",
             "format": "json",
             "inputKeys": [
               "source",
               "moment",
-              "story",
-              "titleStyle"
+              "short",
+              "titleStyle",
+              "recentTitles"
             ],
             "requiredKeys": [
               "title",
@@ -187,8 +189,8 @@
           "id": "publish",
           "moduleId": "youtube-publish",
           "position": {
-            "x": 1515,
-            "y": 1069
+            "x": 2400,
+            "y": 40
           },
           "config": {
             "channelHandle": "@NoWayClipsHQ",
@@ -202,8 +204,8 @@
           "id": "done",
           "moduleId": "output",
           "position": {
-            "x": 1810,
-            "y": 1069
+            "x": 2695,
+            "y": 116
           },
           "config": {}
         },
@@ -211,8 +213,8 @@
           "id": "failed",
           "moduleId": "error",
           "position": {
-            "x": 1810,
-            "y": 875
+            "x": 2695,
+            "y": 526
           },
           "config": {
             "message": "NoWayClips run stopped: retries exhausted."
@@ -222,11 +224,11 @@
           "id": "plan-story",
           "moduleId": "agent",
           "position": {
-            "x": 1515,
-            "y": 250
+            "x": 2400,
+            "y": 746
           },
           "config": {
-            "prompt": "You are editing a story-style YouTube Short (under 58 seconds) from the episode in `source`, for a channel that posts the most controversial podcast moments. `moment` is the payoff already chosen as the climax (episode seconds). `transcript` is the whole episode as `[start-end] sentence` lines in seconds; `>>` marks a speaker change. Build a story around the payoff that makes someone keep watching to the end: (1) hook: the most inflammatory sentence in the payoff, the claim people will argue about, shown first word for word; one or two whole sentences, 3 to 5 seconds, that someone understands with no context; (2) intro: 3 to 7 seconds from the first minutes of the episode where the host introduces the guest or the topic; (3) beats: 2 to 4 short clips of 4 to 9 seconds, from the six minutes before the payoff, in episode order, that set up the payoff's topic so that each cut follows on from the previous one and the last beat leads straight into the payoff (no unrelated anecdotes); (4) payoff: the given moment, 12 to 25 seconds, ending only after the other person's response and any laughter or reaction have fully played out (it may start slightly earlier, at a sentence start). Every clip starts at a sentence's start time and ends at a sentence's end time, using the times shown. All clips together are at most 55 seconds; use the time: aim for 45 to 55 seconds in total. First set `tone`: `light` for banter, jokes, gossip, a cringe or funny confession, a silly food or dating take, a spat over something trivial; `serious` for war, violence, death, illness, abuse, disasters, crime, or anyone describing real pain or harm. When unsure, choose `serious`. Then, for a light Short, place 3 to 6 effects on the strongest lines, at least 2 seconds apart and inside the clips: each has `at` (episode seconds, right as the line lands), `sound` (one name from the list) and `visual`: zoom (a quick punch-in, for a savage or shocking line), shake (for a loud or explosive moment), flash (for a reveal) or none. Transitions between clips are added automatically, so do not place whooshes. Available sounds (name: seconds): applause: 5.01, bass-drop: 3.91, bubble-pop: 0.2, camera-flash: 1.17, camera-shutter: 0.32, cinematic-braam: 5.01, cinematic-impact: 4.01, clock-ticking: 5.01, crickets: 5.01, crowd-gasp: 1.29, ding: 1.87, dramatic-hit: 3, drum-roll: 4.51, explosion: 4.01, glass-breaking: 3, glitch: 1.14, heartbeat: 6.01, metal-pipe: 2.59, notification-pop: 0.5, punch: 0.61, record-scratch: 0.72, reverse-whoosh: 2, rewind: 2.85, riser: 4.51, suspense-build-up: 4.31, suspense-sting: 1.19, swoosh: 1.73, transition-sweep: 1.18, typing: 4.01, whoosh: 0.22. For a serious Short, place 0 to 2 effects only, with sound `cinematic-impact` or `suspense-sting` and visual `zoom` or `none`. Then, for a light Short, add emoji pop-ups through the whole Short, roughly one at least every 5 seconds (no maximum; two can come close together when the words call for it), each on a word or a reaction with an obvious, fun emoji: a concrete thing that is mentioned (a pregnant woman for 'pregnant', an umbrella for 'umbrella', a church for 'church') or a big emotion (face with tears of joy for a big laugh, exploding head for a shocking claim). Cheeky emojis are welcome in light Shorts when they fit the joke, for example a peach when someone is called thick, an eggplant for male innuendo, eyes for something sus, a hot face for flirting. A serious Short gets no emojis at all (`emojis` is []): no laughing, no jokes, and no sad or shocked faces either, because they trivialise real suffering. Examples of serious: a guest describing the war in Ukraine, a family member's death, a survivor of abuse, a disaster death toll; examples of light: a host roasting a guest's bad dating story, a laugh-out-loud confession, a fight over a silly food take. YouTube's auto-captions sometimes mishear a word, for example 'schools' when the speakers are talking about skulls. In `corrections`, list the single misheard words inside your chosen clips that you are sure about from the context, each as {\"heard\": \"the word as it appears in the transcript\", \"meant\": \"what was actually said\"}; plural and singular are separate entries; use [] when there are none. If `agentErrors` is present, your previous answer was rejected for those reasons; fix them. Return only JSON: {\"headline\": \"at most 8 words, all lower case, the caption shown in a white box over the whole Short (a 😭 emoji is added automatically): a funny meme-style setup for the payoff that does not give it away, so it only clicks, and gets funnier, when the viewer reaches the end; written like a viewer's caption, not a news headline; no names unless the joke needs one; no emojis or hashtags\", \"tone\": \"light\" | \"serious\", \"clips\": [{\"role\": \"hook\" | \"intro\" | \"beat\" | \"payoff\", \"start\": number, \"end\": number, \"why\": \"a few words\"}], \"effects\": [{\"at\": number, \"sound\": \"name\", \"visual\": \"zoom\" | \"shake\" | \"flash\" | \"none\"}], \"emojis\": [{\"sentenceStart\": number, \"word\": \"the exact word from that sentence\", \"glyph\": \"the emoji\", \"name\": \"its CLDR name in lowercase, e.g. umbrella, pregnant woman, face with tears of joy\", \"funny\": true | false}], \"corrections\": [{\"heard\": \"word\", \"meant\": \"word or words\"}]}.",
+            "prompt": "You are editing a story-style YouTube Short (under 58 seconds) from the episode in `source`, for a channel that posts the most controversial podcast moments. `moment` is the payoff already chosen as the climax (episode seconds). `transcript` is the whole episode as `[start-end] sentence` lines in seconds; `>>` marks a speaker change. Build a story around the payoff that makes someone keep watching to the end: (1) hook: the most inflammatory sentence in the payoff, the claim people will argue about, shown first word for word; one or two whole sentences, 3 to 5 seconds, that someone understands with no context; (2) intro: 3 to 7 seconds from the first minutes of the episode where the host introduces the guest or the topic; (3) beats: 2 to 4 short clips of 4 to 9 seconds, from the six minutes before the payoff, in episode order, that set up the payoff's topic so that each cut follows on from the previous one and the last beat leads straight into the payoff (no unrelated anecdotes); (4) payoff: the given moment, 12 to 25 seconds, ending only after the other person's response and any laughter or reaction have fully played out (it may start slightly earlier, at a sentence start). Every clip starts at a sentence's start time and ends at a sentence's end time, using the times shown. All clips together are at most 55 seconds; use the time: aim for 45 to 55 seconds in total. First set `tone`: `light` for banter, jokes, gossip, a cringe or funny confession, a silly food or dating take, a spat over something trivial; `serious` for war, violence, death, illness, abuse, disasters, crime, or anyone describing real pain or harm. When unsure, choose `serious`. Then, for a light Short, place 2 to 4 effects on the strongest lines, at least 2 seconds apart and inside the clips. Each sound must match what happens at that moment; leave a line without an effect when no sound fits. Each effect has `at` (episode seconds, right as the line lands), `sound` (one name from the list) and `visual`: zoom (a quick punch-in, for a savage or shocking line), shake (for a loud or explosive moment), flash (for a reveal) or none. Transitions between clips are added automatically. Sounds (name: seconds, when to use it): crowd-gasp: 1.29, a shocking reveal or confession; record-scratch: 0.72, an awkward turn or a sudden stop; bass-drop: 3.91, a savage line lands; metal-pipe: 2.59, a dumb or absurd remark; punch: 0.61, a roast or a direct hit at someone; dramatic-hit: 3, a big reveal; crickets: 5.01, an awkward silence or a joke that falls flat; suspense-sting: 1.19, a tense pause just before a reveal; applause: 5.01, only over real laughter or clapping you can hear in the episode. For a serious Short, place 0 to 2 effects only, with sound `cinematic-impact` or `suspense-sting` and visual `zoom` or `none`. Then, for a light Short, add emoji pop-ups through the whole Short, roughly one at least every 5 seconds (no maximum; two can come close together when the words call for it), each on a word or a reaction with an obvious, fun emoji: a concrete thing that is mentioned (a pregnant woman for 'pregnant', an umbrella for 'umbrella', a church for 'church') or a big emotion (face with tears of joy for a big laugh, exploding head for a shocking claim). Cheeky emojis are welcome in light Shorts when they fit the joke, for example a peach when someone is called thick, an eggplant for male innuendo, eyes for something sus, a hot face for flirting. A serious Short gets no emojis at all (`emojis` is []): no laughing, no jokes, and no sad or shocked faces either, because they trivialise real suffering. Examples of serious: a guest describing the war in Ukraine, a family member's death, a survivor of abuse, a disaster death toll; examples of light: a host roasting a guest's bad dating story, a laugh-out-loud confession, a fight over a silly food take. YouTube's auto-captions sometimes mishear a word, for example 'schools' when the speakers are talking about skulls. Names are misheard most: check every name in your clips against `source.title`, `source.channel` and `source.story` (a guest named Druski can appear as 'Drew Carey'). In `corrections`, list the misheard words or names inside your chosen clips that you are sure about from the context, each as {\"heard\": \"1 to 3 words exactly as they appear in the transcript\", \"meant\": \"what was actually said\"}; plural and singular are separate entries; use [] when there are none. If `agentErrors` is present, your previous answer was rejected for those reasons; fix them. Return only JSON: {\"headline\": \"at most 8 words, all lower case, the caption shown in a white box over the whole Short (a 😭 emoji is added automatically): a funny meme-style setup for the payoff that does not give it away, so it only clicks, and gets funnier, when the viewer reaches the end; written like a viewer's caption, not a news headline; no names unless the joke needs one; no emojis or hashtags\", \"tone\": \"light\" | \"serious\", \"clips\": [{\"role\": \"hook\" | \"intro\" | \"beat\" | \"payoff\", \"start\": number, \"end\": number, \"why\": \"a few words\"}], \"effects\": [{\"at\": number, \"sound\": \"name\", \"visual\": \"zoom\" | \"shake\" | \"flash\" | \"none\"}], \"emojis\": [{\"sentenceStart\": number, \"word\": \"the exact word from that sentence\", \"glyph\": \"the emoji\", \"name\": \"its CLDR name in lowercase, e.g. umbrella, pregnant woman, face with tears of joy\", \"funny\": true | false}], \"corrections\": [{\"heard\": \"word\", \"meant\": \"word or words\"}]}.",
             "format": "json",
             "inputKeys": [
               "source",
@@ -248,8 +250,8 @@
           "id": "download-clips",
           "moduleId": "media-fetch",
           "position": {
-            "x": 335,
-            "y": 634
+            "x": 1515,
+            "y": 687
           },
           "config": {
             "mode": "sections"
@@ -259,8 +261,8 @@
           "id": "check-story",
           "moduleId": "video-edit",
           "position": {
-            "x": 40,
-            "y": 309
+            "x": 1220,
+            "y": 647
           },
           "config": {
             "mode": "check",
@@ -274,7 +276,7 @@
           "moduleId": "title-pick",
           "position": {
             "x": 925,
-            "y": 725
+            "y": 1273
           },
           "config": {
             "channelHandle": "@NoWayClipsHQ",
@@ -291,8 +293,8 @@
           "id": "check-text",
           "moduleId": "text-check",
           "position": {
-            "x": 925,
-            "y": 867
+            "x": 1810,
+            "y": 40
           },
           "config": {
             "fields": [
@@ -326,8 +328,8 @@
           "id": "check-desc",
           "moduleId": "text-check",
           "position": {
-            "x": 1220,
-            "y": 1032
+            "x": 2105,
+            "y": 50
           },
           "config": {
             "fields": [
@@ -345,21 +347,401 @@
           "id": "find-drama",
           "moduleId": "agent",
           "position": {
-            "x": 925,
-            "y": 121
+            "x": 2105,
+            "y": 1838
           },
           "config": {
             "format": "json",
             "webSearch": true,
             "includeDate": true,
-            "inputKeys": [],
+            "inputKeys": [
+              "candidates",
+              "recentTitles"
+            ],
             "requiredKeys": [
               "stories",
               "queries"
             ],
             "outputKey": "drama",
-            "prompt": "You find this week's celebrity drama for @NoWayClipsHQ, a YouTube Shorts channel that clips celebrity drama from podcasts and interviews. Use web search on entertainment news and social media from the past 7 days (Pop Base, Pop Crave, Page Six, TMZ, Daily Mail showbiz, Reddit r/popculturechat and r/Fauxmoi, X). Find the 3 to 5 biggest stories (never fewer than 3; a story can be up to 3 weeks old if people are still arguing about it) that started with something a famous person (actor, musician, athlete, influencer, streamer, reality star) said on camera in a podcast, interview, chat show or livestream whose full video is on YouTube (skip scenes from TV series and streaming shows such as Hulu, Netflix or Bravo reality episodes, which are not on YouTube): calling out, exposing or dissing another famous person, a feud or beef, a confession about fame, money, dating or a break-up, or a wild claim about someone famous. Rank them by how many people are talking about them. Skip politicians, political commentators and political stories. YouTube stops showing Shorts on these topics, so never pick one: vaccines, COVID or medical-treatment claims; sexual assault, rape, child abuse, sex crimes or Epstein; murders, killings, executions, autopsies or assassination theories; drug use; a claim that blames a whole ethnic or religious group. Every story needs the real name of the person talking and the show it happened on; drop a story when the searches cannot name them. Search broadly before you pick, with several different searches such as: celebrity podcast drama this week; said on podcast backlash <month year>; <month year> celebrity feud interview; called out on podcast; Pop Crave podcast; Page Six podcast. Work in two rounds. First run 5 or 6 broad searches to collect leads. Then run one search per promising lead to confirm who said it and on which show. Run at most 15 searches in all, then answer. Only report what the searches found. Return only JSON: {\"stories\": [{\"who\": \"the famous person talking\", \"about\": \"the famous person it is about, or empty\", \"show\": \"the podcast or show\", \"said\": \"one sentence on what was said and why people are arguing\", \"outlet\": \"outlet and date\"}], \"queries\": [\"two YouTube search texts per story that find its full episode: the person and the show (Dylan Sprouse Call Her Daddy), and the person with podcast or interview (Dylan Sprouse podcast); plain text, no links\"]}.",
+            "prompt": "You find this week's celebrity drama for @NoWayClipsHQ, a YouTube Shorts channel that clips celebrity drama from podcasts and interviews. Use web search on entertainment news and social media from the past 7 days (Pop Base, Pop Crave, Page Six, TMZ, Daily Mail showbiz, Reddit r/popculturechat and r/Fauxmoi, X). Find the 3 to 5 biggest stories (never fewer than 3; a story can be up to 3 weeks old if people are still arguing about it) that started with something a famous person (actor, musician, athlete, influencer, streamer, reality star) said on camera in a podcast, interview, chat show or livestream whose full video is on YouTube (skip scenes from TV series and streaming shows such as Hulu, Netflix or Bravo reality episodes, which are not on YouTube): calling out, exposing or dissing another famous person, a feud or beef, a confession about fame, money, dating or a break-up, or a wild claim about someone famous. Rank them by how many people are talking about them. Skip politicians, political commentators and political stories. YouTube stops showing Shorts on these topics, so never pick one: vaccines, COVID or medical-treatment claims; sexual assault, rape, child abuse, sex crimes or Epstein; murders, killings, executions, autopsies or assassination theories; drug use; a claim that blames a whole ethnic or religious group. Every story needs the real name of the person talking and the show it happened on; drop a story when the searches cannot name them. Search broadly before you pick, with several different searches such as: celebrity podcast drama this week; said on podcast backlash <month year>; <month year> celebrity feud interview; called out on podcast; Pop Crave podcast; Page Six podcast. Work in two rounds. First run 5 or 6 broad searches to collect leads. Then run one search per promising lead to confirm who said it and on which show. Run at most 15 searches in all, then answer. Only report what the searches found. `candidates` (may be missing or empty) lists people trending on Wikipedia today with their news headlines: when one of them is in a story that fits these rules, include it. `recentTitles` are our last 5 Shorts' titles: skip a story they already covered unless something new was said. Return only JSON: {\"stories\": [{\"who\": \"the famous person talking\", \"about\": \"the famous person it is about, or empty\", \"show\": \"the podcast or show\", \"said\": \"one sentence on what was said and why people are arguing\", \"outlet\": \"outlet and date\"}], \"queries\": [\"two YouTube search texts per story that find its full episode: the person and the show (Dylan Sprouse Call Her Daddy), and the person with podcast or interview (Dylan Sprouse podcast); plain text, no links\"]}.",
             "model": "claude-sonnet-5-5"
+          }
+        },
+        {
+          "id": "people",
+          "moduleId": "shorts",
+          "position": {
+            "x": 1220,
+            "y": 1272
+          },
+          "config": {
+            "mode": "people",
+            "lane": "trending",
+            "formats": "topn",
+            "timeoutMs": 600000
+          }
+        },
+        {
+          "id": "mix",
+          "moduleId": "random",
+          "position": {
+            "x": 1515,
+            "y": 981
+          },
+          "config": {
+            "options": [
+              "clip",
+              "clip",
+              "clip",
+              "clip",
+              "clip",
+              "clip",
+              "clip",
+              "clip",
+              "clip",
+              "topn"
+            ],
+            "outputKey": "mix"
+          }
+        },
+        {
+          "id": "top-or-clip",
+          "moduleId": "if",
+          "position": {
+            "x": 1810,
+            "y": 981
+          },
+          "config": {
+            "when": "mix=topn"
+          }
+        },
+        {
+          "id": "top-refresh",
+          "moduleId": "shorts",
+          "position": {
+            "x": 2105,
+            "y": 970
+          },
+          "config": {
+            "mode": "refresh",
+            "lane": "trending",
+            "timeoutMs": 900000
+          }
+        },
+        {
+          "id": "top-route-agent",
+          "moduleId": "agent",
+          "position": {
+            "x": 2400,
+            "y": 1196
+          },
+          "config": {
+            "prompt": "You choose today's trending person for @NoWayClipsHQ, a Shorts channel that makes edits and explainers about people everyone is talking about right now. `candidates` are people whose Wikipedia page spiked yesterday, with their recent news headlines (`headlines`), date of death if any (`died`), and how big the spike is (`spike`, `views`). `covered` lists the Shorts the channel already published about them (format, date, title, angle) and `formats` the formats still open for them: pick only a format in `formats`, and when they already have a Short, choose an angle it did not cover (a new development, another story). Skip anyone whose qid is in `rejectedPeople`. If `want` is present, the owner chose this Short: pick the candidate it names and use `want.format` when it gives one (find the angle and theme for that format). If `agentErrors` is present, your last pick was refused or a later stage rejected that person for those reasons: fix them or choose someone else (a person in `rejectedPeople` is out for today).\n\nPick the one person whose Short will get the most views from a broad young audience. Prefer celebrities, musicians, actors, athletes, influencers and streamers, above all ones in a feud or celebrity drama; skip politicians and political stories. Then pick and the format that fits why they are trending:\n- `tribute`: they died in the last two weeks (`died` is set). Its queries find them speaking sincerely about their own life and work: acceptance speeches, commencement or lifetime-achievement speeches, long sit-down interviews (\"<name> acceptance speech\", \"<name> on his career interview\"), not famous scenes or chat-show bits.\n- `topn`: they are known for one recognisable, repeatable thing on camera (dodging a question, roasting people, losing it, being savage in interviews), and there are many interview clips of it. Give the `theme` (\"dodged the Bond question\").\n- `edit`: they told a gripping story or said something remarkable in a long podcast or interview that is driving the spike.\n\nYouTube stops showing Shorts on these topics, so never pick one: vaccines, COVID or medical-treatment claims; sexual assault, rape, child abuse, sex crimes or Epstein; murders, killings, executions, autopsies or assassination theories; drug use; a claim that blames a whole ethnic or religious group. Everything else people fight about is fine, including Israel and Jews, race, trans issues, Trump and crude comedy. A person trending only because of one of these topics is out, in every format.\n\nUse web search to check why each strong candidate is trending before you pick.\n\nReturn JSON: `{\"qid\", \"format\", \"angle\": one sentence on why they are trending and what the Short is about, \"theme\" (topn only), \"queries\": 3 to 6 YouTube search queries that find the footage this format needs (full name plus the specific interview, show, speech or story)}`. Never pick a politician, political commentator or political story: this channel is celebrity drama and entertainment.",
+            "format": "json",
+            "webSearch": true,
+            "includeDate": true,
+            "inputKeys": [
+              "candidates",
+              "rejectedPeople",
+              "agentErrors",
+              "want"
+            ],
+            "requiredKeys": [
+              "qid",
+              "format",
+              "angle",
+              "queries"
+            ],
+            "outputKey": "pick",
+            "model": "claude-sonnet-5-5"
+          }
+        },
+        {
+          "id": "top-route",
+          "moduleId": "shorts",
+          "position": {
+            "x": 1515,
+            "y": 1207
+          },
+          "config": {
+            "mode": "route",
+            "lane": "trending",
+            "formats": "topn"
+          }
+        },
+        {
+          "id": "top-mediaplan",
+          "moduleId": "shorts",
+          "position": {
+            "x": 1810,
+            "y": 1174
+          },
+          "config": {
+            "mode": "mediaplan",
+            "lane": "trending",
+            "timeoutMs": 900000
+          }
+        },
+        {
+          "id": "top-storyboard-agent",
+          "moduleId": "agent",
+          "position": {
+            "x": 2105,
+            "y": 2203
+          },
+          "config": {
+            "prompt": "You storyboard a YouTube Short about `person` for @NoWayClipsHQ. `pick.angle` says why they are trending. `format` is the Short's format and `formatContext.brief` explains exactly what to produce; your JSON must match `formatContext.schema`. `transcripts` holds the videos you may use: each starts with `### <source id> | <title> | <channel> | <duration> s | <uploaded>` followed by `[start-end] sentence` lines in seconds. `articlesText` holds the news articles (case file only).\n\nCopy every quote word for word from the transcripts or articles: a quote that is not found verbatim is rejected. Use only source ids that appear in `transcripts`. If `agentErrors` is present, your last storyboard was refused for those exact reasons: fix every one of them and keep the rest.\n\nYou never place timestamps yourself: copy the exact words and the code times them from the captions. Only if the transcripts or articles really do not contain what the format needs (for example no line of the person speaking on camera, or fewer than 4 moments of the theme across all the sources), do not invent or stretch: return `{\"error\": \"insufficient_source_material\", \"reason\": \"<one sentence>\"}` and the run moves on to another person.\n\nReturn only the JSON object.",
+            "format": "json",
+            "includeDate": true,
+            "inputKeys": [
+              "person",
+              "pick",
+              "format",
+              "formatContext",
+              "agentErrors"
+            ],
+            "fileKeys": [
+              "transcripts",
+              "articlesText"
+            ],
+            "outputKey": "storyboard",
+            "model": "claude-sonnet-5-5"
+          }
+        },
+        {
+          "id": "top-verify",
+          "moduleId": "shorts",
+          "position": {
+            "x": 925,
+            "y": 2080
+          },
+          "config": {
+            "mode": "verify",
+            "lane": "trending",
+            "timeoutMs": 600000
+          }
+        },
+        {
+          "id": "top-broll-agent",
+          "moduleId": "agent",
+          "position": {
+            "x": 1220,
+            "y": 2079
+          },
+          "config": {
+            "prompt": "You pick b-roll for a YouTube Short about `person` (`pick.angle` is what it is about). `brollText` lists each b-roll or tail `query`, the spoken `line` it sits under (b-roll only), and numbered candidate clips, each described in a few words.\n\nFor each query keep only the candidates whose description could literally show what the line or query is about, best first. Drop unrelated ones: cars in a climbing story, people where an object is wanted, cities where nature is wanted. Keep up to 4 per query. If none fit, give an empty list.\n\nReturn only JSON: `{\"picks\": {\"<query>\": [indices]}}` with every query from `brollText` as a key and the candidate numbers as indices.",
+            "format": "json",
+            "onlyWhen": "format=edit",
+            "model": "claude-sonnet-5-5",
+            "inputKeys": [
+              "person",
+              "pick"
+            ],
+            "fileKeys": [
+              "brollText"
+            ],
+            "requiredKeys": [
+              "picks"
+            ],
+            "outputKey": "brollPicks"
+          }
+        },
+        {
+          "id": "top-broll-pick",
+          "moduleId": "shorts",
+          "position": {
+            "x": 1515,
+            "y": 2037
+          },
+          "config": {
+            "mode": "brollpick",
+            "lane": "trending"
+          }
+        },
+        {
+          "id": "top-music",
+          "moduleId": "shorts",
+          "position": {
+            "x": 1810,
+            "y": 1702
+          },
+          "config": {
+            "mode": "music",
+            "lane": "trending",
+            "timeoutMs": 900000
+          }
+        },
+        {
+          "id": "top-probe",
+          "moduleId": "shorts",
+          "position": {
+            "x": 40,
+            "y": 2481
+          },
+          "config": {
+            "mode": "probe",
+            "lane": "trending",
+            "timeoutMs": 900000
+          }
+        },
+        {
+          "id": "top-download",
+          "moduleId": "media-fetch",
+          "position": {
+            "x": 335,
+            "y": 2431
+          },
+          "config": {
+            "mode": "sections",
+            "clipLead": 0.5,
+            "clipTail": 0.5,
+            "maxHeight": 1080,
+            "onlyWhen": "download=yes"
+          }
+        },
+        {
+          "id": "top-assets",
+          "moduleId": "shorts",
+          "position": {
+            "x": 630,
+            "y": 2389
+          },
+          "config": {
+            "mode": "assets",
+            "lane": "trending",
+            "timeoutMs": 900000
+          }
+        },
+        {
+          "id": "top-cut",
+          "moduleId": "shorts",
+          "position": {
+            "x": 925,
+            "y": 2348
+          },
+          "config": {
+            "mode": "cut",
+            "lane": "trending",
+            "voice": "elevenlabs",
+            "timeoutMs": 3600000,
+            "elevenVoice": "Xb7hH8MSUJpSbSDYk0k2"
+          }
+        },
+        {
+          "id": "top-write-metadata",
+          "moduleId": "agent",
+          "position": {
+            "x": 1220,
+            "y": 2349
+          },
+          "config": {
+            "prompt": "Write YouTube Shorts metadata for a `format` Short about `person` (`pick.angle` is why they are trending; `plan` is what the video shows). The title must describe what the video actually shows (`plan`): never claim the video is about the trending event in `pick.angle` unless `plan` is about it (an old interview stays an old interview). Title: 30 to 55 characters (phones cut longer ones off), one punchy hook in the style of viral Shorts that makes a scrolling viewer need to know more: a curiosity gap, a strong verb, drama (\"Nvidia's CEO Just Got Caught\", \"The Confession That Changed Everything\", \"He Told Ramsay The Truth\"). One clause, not two sentences; no dates. Say the whole thing: never end the title with … or ..., and never use 😱 or 🤯. Every word must stay true to `plan`. Name the person or how people know them, one emoji at the end at most (tribute: a dove or no emoji, never clickbait). Description: two short sentences on what the video shows (no links; credits and sources are added after yours). Hashtags: 3 to 5 without `#`. Tags: 5 to 10 search phrases. `recentTitles` are the channel's 5 newest titles: do not reuse their words, their opening word or their emoji.",
+            "format": "json",
+            "inputKeys": [
+              "person",
+              "pick",
+              "format",
+              "plan",
+              "recentTitles"
+            ],
+            "requiredKeys": [
+              "title",
+              "description",
+              "hashtags",
+              "tags"
+            ],
+            "outputKey": "meta",
+            "model": "claude-sonnet-5-5"
+          }
+        },
+        {
+          "id": "top-check-text",
+          "moduleId": "text-check",
+          "position": {
+            "x": 1515,
+            "y": 1895
+          },
+          "config": {
+            "fields": [
+              "meta.title"
+            ],
+            "rules": [
+              {
+                "pattern": "\\b(vaccin\\w*|covid\\w*|pfizer|moderna|rape[ds]?|raping|rapists?|sexual(ly)? assault\\w*|molest\\w*|paedophil\\w*|pedophil\\w*|child abuse|indecent images|epstein|murder\\w*|executions?|executed|autops\\w*|assassinat\\w*|cocaine|heroin|fentanyl)\\b",
+                "message": "names a topic YouTube stops showing (vaccines, sex crimes, Epstein, killings, drugs); write it without that word, or this moment cannot be used"
+              },
+              {
+                "pattern": "\\b\\w+\\*+\\w*\\b",
+                "message": "has a starred-out word; YouTube still reads it, so write around the word instead"
+              },
+              {
+                "pattern": "(…|\\.\\.\\.)\\s*['\"’”]?\\s*\\p{Extended_Pictographic}?\\s*$",
+                "message": "is cut off with an ellipsis; state the whole claim"
+              },
+              {
+                "pattern": "(😱|🤯)",
+                "message": "uses 😱 or 🤯, which go with fewer views; use 😬, 😳, 👀, 😂, 🔥, 💀 or no emoji"
+              }
+            ]
+          }
+        },
+        {
+          "id": "top-check-desc",
+          "moduleId": "text-check",
+          "position": {
+            "x": 1220,
+            "y": 1621
+          },
+          "config": {
+            "fields": [
+              "meta.description"
+            ],
+            "rules": [
+              {
+                "pattern": "comments are (split|divided)|split the comments|(fighting|arguing|divided) in the comments|decide for yourself|(viewers|the internet|people) (are|is) (divided|split)",
+                "message": "baits the comments; describe the moment instead"
+              }
+            ]
+          }
+        },
+        {
+          "id": "top-gate",
+          "moduleId": "shorts",
+          "position": {
+            "x": 1810,
+            "y": 1528
+          },
+          "config": {
+            "mode": "gate",
+            "lane": "trending",
+            "timeoutMs": 600000
+          }
+        },
+        {
+          "id": "top-publish",
+          "moduleId": "youtube-publish",
+          "position": {
+            "x": 2105,
+            "y": 1488
+          },
+          "config": {
+            "channelHandle": "@NoWayClipsHQ",
+            "privacy": "public",
+            "categoryId": "24",
+            "setCover": false,
+            "titleHashtags": false
+          }
+        },
+        {
+          "id": "top-record",
+          "moduleId": "shorts",
+          "position": {
+            "x": 2400,
+            "y": 1487
+          },
+          "config": {
+            "mode": "record",
+            "lane": "trending"
           }
         }
       ],
@@ -509,18 +891,6 @@
           "target": "retry-story"
         },
         {
-          "id": "edit-short--next--title-pick",
-          "source": "edit-short",
-          "sourcePort": "next",
-          "target": "title-pick"
-        },
-        {
-          "id": "title-pick--next--write-metadata",
-          "source": "title-pick",
-          "sourcePort": "next",
-          "target": "write-metadata"
-        },
-        {
           "id": "write-metadata--next--check-text",
           "source": "write-metadata",
           "sourcePort": "next",
@@ -551,12 +921,6 @@
           "target": "retry-metadata"
         },
         {
-          "id": "start--next--find-drama",
-          "source": "start",
-          "sourcePort": "next",
-          "target": "find-drama"
-        },
-        {
           "id": "find-drama--next--find-trending",
           "source": "find-drama",
           "sourcePort": "next",
@@ -567,6 +931,318 @@
           "source": "find-trending",
           "sourcePort": "next",
           "target": "choose-episode"
+        },
+        {
+          "id": "start--next--title-pick",
+          "source": "start",
+          "sourcePort": "next",
+          "target": "title-pick"
+        },
+        {
+          "id": "title-pick--next--people",
+          "source": "title-pick",
+          "sourcePort": "next",
+          "target": "people"
+        },
+        {
+          "id": "edit-short--next--write-metadata",
+          "source": "edit-short",
+          "sourcePort": "next",
+          "target": "write-metadata"
+        },
+        {
+          "id": "people--next--mix",
+          "source": "people",
+          "sourcePort": "next",
+          "target": "mix"
+        },
+        {
+          "id": "people--missing--find-drama",
+          "source": "people",
+          "sourcePort": "missing",
+          "target": "find-drama"
+        },
+        {
+          "id": "people--invalid--find-drama",
+          "source": "people",
+          "sourcePort": "invalid",
+          "target": "find-drama"
+        },
+        {
+          "id": "mix--next--top-or-clip",
+          "source": "mix",
+          "sourcePort": "next",
+          "target": "top-or-clip"
+        },
+        {
+          "id": "top-or-clip--no--find-drama",
+          "source": "top-or-clip",
+          "sourcePort": "no",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-or-clip--yes--top-refresh",
+          "source": "top-or-clip",
+          "sourcePort": "yes",
+          "target": "top-refresh"
+        },
+        {
+          "id": "top-refresh--next--top-route-agent",
+          "source": "top-refresh",
+          "sourcePort": "next",
+          "target": "top-route-agent"
+        },
+        {
+          "id": "top-route-agent--next--top-route",
+          "source": "top-route-agent",
+          "sourcePort": "next",
+          "target": "top-route"
+        },
+        {
+          "id": "top-route-agent--invalid--top-retry-route",
+          "source": "top-route-agent",
+          "sourcePort": "invalid",
+          "target": "top-retry-route"
+        },
+        {
+          "id": "top-route--next--top-mediaplan",
+          "source": "top-route",
+          "sourcePort": "next",
+          "target": "top-mediaplan"
+        },
+        {
+          "id": "top-route--invalid--top-retry-route",
+          "source": "top-route",
+          "sourcePort": "invalid",
+          "target": "top-retry-route"
+        },
+        {
+          "id": "top-route--missing--find-drama",
+          "source": "top-route",
+          "sourcePort": "missing",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-retry-route--retry--top-route-agent",
+          "source": "top-retry-route",
+          "sourcePort": "retry",
+          "target": "top-route-agent"
+        },
+        {
+          "id": "top-retry-route--exhausted--find-drama",
+          "source": "top-retry-route",
+          "sourcePort": "exhausted",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-mediaplan--next--top-storyboard-agent",
+          "source": "top-mediaplan",
+          "sourcePort": "next",
+          "target": "top-storyboard-agent"
+        },
+        {
+          "id": "top-mediaplan--missing--find-drama",
+          "source": "top-mediaplan",
+          "sourcePort": "missing",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-storyboard-agent--next--top-verify",
+          "source": "top-storyboard-agent",
+          "sourcePort": "next",
+          "target": "top-verify"
+        },
+        {
+          "id": "top-storyboard-agent--invalid--top-retry-story",
+          "source": "top-storyboard-agent",
+          "sourcePort": "invalid",
+          "target": "top-retry-story"
+        },
+        {
+          "id": "top-verify--invalid--top-retry-story",
+          "source": "top-verify",
+          "sourcePort": "invalid",
+          "target": "top-retry-story"
+        },
+        {
+          "id": "top-verify--missing--find-drama",
+          "source": "top-verify",
+          "sourcePort": "missing",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-retry-story--retry--top-storyboard-agent",
+          "source": "top-retry-story",
+          "sourcePort": "retry",
+          "target": "top-storyboard-agent"
+        },
+        {
+          "id": "top-retry-story--exhausted--find-drama",
+          "source": "top-retry-story",
+          "sourcePort": "exhausted",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-music--next--top-probe",
+          "source": "top-music",
+          "sourcePort": "next",
+          "target": "top-probe"
+        },
+        {
+          "id": "top-music--missing--find-drama",
+          "source": "top-music",
+          "sourcePort": "missing",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-probe--next--top-download",
+          "source": "top-probe",
+          "sourcePort": "next",
+          "target": "top-download"
+        },
+        {
+          "id": "top-probe--invalid--top-retry-story",
+          "source": "top-probe",
+          "sourcePort": "invalid",
+          "target": "top-retry-story"
+        },
+        {
+          "id": "top-probe--missing--find-drama",
+          "source": "top-probe",
+          "sourcePort": "missing",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-download--next--top-assets",
+          "source": "top-download",
+          "sourcePort": "next",
+          "target": "top-assets"
+        },
+        {
+          "id": "top-download--missing--find-drama",
+          "source": "top-download",
+          "sourcePort": "missing",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-assets--next--top-cut",
+          "source": "top-assets",
+          "sourcePort": "next",
+          "target": "top-cut"
+        },
+        {
+          "id": "top-assets--missing--find-drama",
+          "source": "top-assets",
+          "sourcePort": "missing",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-cut--next--top-write-metadata",
+          "source": "top-cut",
+          "sourcePort": "next",
+          "target": "top-write-metadata"
+        },
+        {
+          "id": "top-write-metadata--invalid--top-retry-meta",
+          "source": "top-write-metadata",
+          "sourcePort": "invalid",
+          "target": "top-retry-meta"
+        },
+        {
+          "id": "top-retry-meta--retry--top-write-metadata",
+          "source": "top-retry-meta",
+          "sourcePort": "retry",
+          "target": "top-write-metadata"
+        },
+        {
+          "id": "top-retry-meta--exhausted--find-drama",
+          "source": "top-retry-meta",
+          "sourcePort": "exhausted",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-gate--invalid--find-drama",
+          "source": "top-gate",
+          "sourcePort": "invalid",
+          "target": "find-drama"
+        },
+        {
+          "id": "top-publish--next--top-record",
+          "source": "top-publish",
+          "sourcePort": "next",
+          "target": "top-record"
+        },
+        {
+          "id": "top-record--next--done",
+          "source": "top-record",
+          "sourcePort": "next",
+          "target": "done"
+        },
+        {
+          "id": "top-verify--next--top-broll-agent",
+          "source": "top-verify",
+          "sourcePort": "next",
+          "target": "top-broll-agent"
+        },
+        {
+          "id": "top-broll-agent--next--top-broll-pick",
+          "source": "top-broll-agent",
+          "sourcePort": "next",
+          "target": "top-broll-pick"
+        },
+        {
+          "id": "top-broll-agent--invalid--top-retry-story",
+          "source": "top-broll-agent",
+          "sourcePort": "invalid",
+          "target": "top-retry-story"
+        },
+        {
+          "id": "top-broll-pick--next--top-music",
+          "source": "top-broll-pick",
+          "sourcePort": "next",
+          "target": "top-music"
+        },
+        {
+          "id": "top-broll-pick--invalid--top-retry-story",
+          "source": "top-broll-pick",
+          "sourcePort": "invalid",
+          "target": "top-retry-story"
+        },
+        {
+          "id": "top-gate--next--top-publish",
+          "source": "top-gate",
+          "sourcePort": "next",
+          "target": "top-publish"
+        },
+        {
+          "id": "top-write-metadata--next--top-check-text",
+          "source": "top-write-metadata",
+          "sourcePort": "next",
+          "target": "top-check-text"
+        },
+        {
+          "id": "top-check-text--next--top-check-desc",
+          "source": "top-check-text",
+          "sourcePort": "next",
+          "target": "top-check-desc"
+        },
+        {
+          "id": "top-check-desc--next--top-gate",
+          "source": "top-check-desc",
+          "sourcePort": "next",
+          "target": "top-gate"
+        },
+        {
+          "id": "top-check-desc--invalid--top-retry-meta",
+          "source": "top-check-desc",
+          "sourcePort": "invalid",
+          "target": "top-retry-meta"
+        },
+        {
+          "id": "top-check-text--invalid--top-retry-meta",
+          "source": "top-check-text",
+          "sourcePort": "invalid",
+          "target": "top-retry-meta"
         }
       ],
       "operators": [
@@ -574,8 +1250,8 @@
           "id": "retry-episode",
           "kind": "retry",
           "position": {
-            "x": 1254,
-            "y": 507
+            "x": 2434,
+            "y": 888
           },
           "maxRetries": 4
         },
@@ -583,8 +1259,8 @@
           "id": "retry-choice",
           "kind": "retry",
           "position": {
-            "x": 1254,
-            "y": 283
+            "x": 2434,
+            "y": 417
           },
           "maxRetries": 3
         },
@@ -592,8 +1268,8 @@
           "id": "retry-moment",
           "kind": "retry",
           "position": {
-            "x": 1549,
-            "y": 659
+            "x": 2434,
+            "y": 554
           },
           "maxRetries": 3
         },
@@ -601,8 +1277,8 @@
           "id": "retry-metadata",
           "kind": "retry",
           "position": {
-            "x": 1549,
-            "y": 859
+            "x": 2434,
+            "y": 220
           },
           "maxRetries": 3
         },
@@ -610,15 +1286,42 @@
           "id": "retry-story",
           "kind": "retry",
           "position": {
-            "x": 1254,
-            "y": 395
+            "x": 2139,
+            "y": 816
           },
           "maxRetries": 3
+        },
+        {
+          "id": "top-retry-route",
+          "kind": "retry",
+          "position": {
+            "x": 1844,
+            "y": 1338
+          },
+          "maxRetries": 2
+        },
+        {
+          "id": "top-retry-story",
+          "kind": "retry",
+          "position": {
+            "x": 1844,
+            "y": 2252
+          },
+          "maxRetries": 8
+        },
+        {
+          "id": "top-retry-meta",
+          "kind": "retry",
+          "position": {
+            "x": 1844,
+            "y": 1910
+          },
+          "maxRetries": 2
         }
       ]
     },
     "createdAt": "2026-10-13T01:32:43.003Z",
-    "updatedAt": "2026-12-06T18:01:26.616Z"
+    "updatedAt": "2026-12-06T19:25:36.903Z"
   },
   "modules": [
     {
@@ -1660,6 +2363,12 @@
           "default": 0
         },
         {
+          "key": "boxFaces",
+          "label": "Box layout follows faces (per camera shot)",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "hookTransition",
           "label": "Hook to intro transition",
           "type": "select",
@@ -1782,6 +2491,7 @@
         "layout": "box",
         "splitTop": "left",
         "faceTop": 0,
+        "boxFaces": false,
         "hookTransition": "blur",
         "cardBackgrounds": [
           "plain"
@@ -2233,6 +2943,12 @@
           "default": ""
         },
         {
+          "key": "formats",
+          "label": "Allowed trending formats (comma list, empty = all)",
+          "type": "string",
+          "default": ""
+        },
+        {
           "key": "render",
           "label": "Render the video",
           "type": "boolean",
@@ -2253,6 +2969,7 @@
         "voice": "kokoro",
         "elevenModel": "eleven_v4_turbo",
         "elevenVoice": "",
+        "formats": "",
         "render": true,
         "timeoutMs": 1800000
       },
@@ -2387,6 +3104,12 @@
           "label": "Stats key",
           "type": "string",
           "default": "titleStats"
+        },
+        {
+          "key": "recentKey",
+          "label": "Job key for the 5 newest titles (empty = off)",
+          "type": "string",
+          "default": "recentTitles"
         }
       ],
       "defaults": {
@@ -2403,12 +3126,46 @@
         "minSamples": 5,
         "explore": 0.2,
         "outputKey": "titleStyle",
-        "statsKey": "titleStats"
+        "statsKey": "titleStats",
+        "recentKey": "recentTitles"
       },
       "outputs": [
         {
           "id": "next",
           "label": "Next"
+        }
+      ],
+      "logging": {
+        "enabled": true,
+        "onSuccess": "{module} completed: {output}",
+        "onFail": "{module} failed: {error}"
+      }
+    },
+    {
+      "id": "if",
+      "name": "If",
+      "description": "Sends the job out of yes or no depending on one condition on the job. The job passes through unchanged.",
+      "kind": "if",
+      "version": 1,
+      "fields": [
+        {
+          "key": "when",
+          "label": "Condition (path=value or path!=value)",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "defaults": {
+        "when": ""
+      },
+      "outputs": [
+        {
+          "id": "yes",
+          "label": "yes"
+        },
+        {
+          "id": "no",
+          "label": "no"
         }
       ],
       "logging": {

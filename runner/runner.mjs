@@ -44575,7 +44575,8 @@ var schema_default = {
             "instagram-publish",
             "shorts",
             "text-check",
-            "title-pick"
+            "title-pick",
+            "if"
           ]
         },
         version: {
@@ -44666,7 +44667,8 @@ var schema_default = {
             "instagram-publish",
             "shorts",
             "text-check",
-            "title-pick"
+            "title-pick",
+            "if"
           ]
         },
         version: {
@@ -45017,7 +45019,8 @@ var schema_default = {
               "instagram-publish",
               "shorts",
               "text-check",
-              "title-pick"
+              "title-pick",
+              "if"
             ]
           }
         },
@@ -45166,7 +45169,8 @@ var schema_default = {
             "instagram-publish",
             "shorts",
             "text-check",
-            "title-pick"
+            "title-pick",
+            "if"
           ]
         },
         version: {
@@ -45314,7 +45318,8 @@ var schema_default = {
             "instagram-publish",
             "shorts",
             "text-check",
-            "title-pick"
+            "title-pick",
+            "if"
           ]
         },
         version: {
@@ -45963,7 +45968,8 @@ var schema_default = {
             "instagram-publish",
             "shorts",
             "text-check",
-            "title-pick"
+            "title-pick",
+            "if"
           ]
         },
         cursor: {
@@ -47312,6 +47318,7 @@ function starterModules() {
       field("layout", "Story layout", "select", "box", ["box", "frame", "card", "split", "auto", "stream"]),
       field("splitTop", "Split layout: which half goes on top", "select", "left", ["left", "right"]),
       field("faceTop", "Auto layout: face height from the top in px (0 = off)", "number", 0),
+      field("boxFaces", "Box layout follows faces (per camera shot)", "boolean", false),
       field("hookTransition", "Hook to intro transition", "select", "blur", ["blur", "stretch"]),
       field("cardBackgrounds", "Card backgrounds (one picked per run)", "json", ["plain"]),
       field("headlineFont", "Headline font (empty: the caption font)", "string", ""),
@@ -47376,6 +47383,7 @@ function starterModules() {
       field("voice", "Voice", "select", "kokoro", ["kokoro", "elevenlabs"]),
       field("elevenModel", "ElevenLabs model", "string", "eleven_v4_turbo"),
       field("elevenVoice", "ElevenLabs voice id (empty = engine default)", "string", ""),
+      field("formats", "Allowed trending formats (comma list, empty = all)", "string", ""),
       field("render", "Render the video", "boolean", true),
       field("timeoutMs", "Time limit (ms)", "number", 18e5)
     ], ["next", "invalid", "missing"]),
@@ -47397,8 +47405,12 @@ function starterModules() {
       field("minSamples", "Fewest titles a style needs", "number", 5),
       field("explore", "Chance of a random pick (0-1)", "number", 0.2),
       field("outputKey", "Output key", "string", "titleStyle"),
-      field("statsKey", "Stats key", "string", "titleStats")
-    ], ["next"])
+      field("statsKey", "Stats key", "string", "titleStats"),
+      field("recentKey", "Job key for the 5 newest titles (empty = off)", "string", "recentTitles")
+    ], ["next"]),
+    seeded("if", "If", "Sends the job out of yes or no depending on one condition on the job. The job passes through unchanged.", [
+      field("when", "Condition (path=value or path!=value)", "string", "")
+    ], ["yes", "no"])
   ];
 }
 function starterWorkflow() {
@@ -50624,9 +50636,9 @@ function validatePlan(plan, knownSounds, { hook = true } = {}) {
   });
   const corrections = (Array.isArray(rawCorrections) ? rawCorrections : []).flatMap((raw) => {
     if (!isObject5(raw)) return [];
-    const heard = typeof raw.heard === "string" ? raw.heard.trim() : "";
+    const heard = typeof raw.heard === "string" ? raw.heard.trim().split(/\s+/).join(" ") : "";
     const meant = typeof raw.meant === "string" ? raw.meant.trim().split(/\s+/).join(" ") : "";
-    const fits = HEARD.test(heard) && MEANT.test(meant) && meant.split(" ").length <= 3 && heard.toLowerCase() !== meant.toLowerCase();
+    const fits = heard.split(" ").length <= 3 && heard.split(" ").every((h) => HEARD.test(h)) && MEANT.test(meant) && meant.split(" ").length <= 3 && heard.toLowerCase() !== meant.toLowerCase();
     return fits ? [{ heard, meant }] : [];
   }).slice(0, MAX_CORRECTIONS);
   return { headline, clips, effects, emojis, ...corrections.length > 0 ? { corrections } : {} };
@@ -50902,6 +50914,30 @@ function planShots({ width: W, height: H2, shots }, from, to, splitTop, faceTop 
   out.at(-1).end = r32(to - from);
   return out;
 }
+function planBox({ width: W, height: H2, shots }, from, to) {
+  const S = Math.min(W, H2);
+  const plan = (faces) => {
+    const big = Math.max(0, ...faces.map((f) => f.size));
+    const kept = faces.filter((f) => f.size >= big / 2);
+    if (kept.length === 0 || W <= H2 || kept.some((f) => f.cx >= (W - S) / 2 && f.cx <= (W + S) / 2)) return { mode: "crop" };
+    const [lo, hi] = [Math.min(...kept.map((f) => f.cx - f.size / 2)), Math.max(...kept.map((f) => f.cx + f.size / 2))];
+    if (hi - lo <= S) return { mode: "crop", x: even(clamp((lo + hi) / 2 - S / 2, 0, W - S)) };
+    if (kept.length >= 2) return { mode: "fit" };
+    return { mode: "crop", x: even(clamp(kept[0].cx - S / 2, 0, W - S)) };
+  };
+  const raw = shots.filter((s) => s.end > from && s.start < to).map((s) => ({ start: r32(Math.max(s.start, from) - from), end: r32(Math.min(s.end, to) - from), ...plan(s.faces) }));
+  const out = [];
+  for (const s of raw) {
+    const last = out.at(-1);
+    if (last && (s.end - s.start < MIN_SHOT || last.mode === s.mode && last.x === s.x)) last.end = s.end;
+    else if (!last && s.end - s.start < MIN_SHOT && s !== raw.at(-1)) continue;
+    else out.push(s);
+  }
+  if (out.length === 0) return [{ start: 0, end: r32(to - from), mode: "crop" }];
+  out[0].start = 0;
+  out.at(-1).end = r32(to - from);
+  return out;
+}
 
 // modules/video-edit/facecam.ts
 var isObject7 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -51079,7 +51115,7 @@ var safeName = (value) => typeof value === "string" && value !== "" && !/^[-/]/.
 var r33 = (x) => Math.round(x * 1e3) / 1e3;
 var n3 = (x) => Number(x.toFixed(3));
 var n4 = (x) => Number(x.toFixed(4));
-function boxGraph({ frames, first: noIn, last: noOut, intro, effects, bigExit = noIn, silent, cut, stretch: wanted, sfxVolume = 1 }, cmdsFile, layout = "box", cardBackground = "plain", splitTop = "left", segments) {
+function boxGraph({ frames, first: noIn, last: noOut, intro, effects, bigExit = noIn, silent, cut, stretch: wanted, sfxVolume = 1 }, cmdsFile, layout = "box", cardBackground = "plain", splitTop = "left", segments, boxSegments) {
   const frame = layout === "frame";
   const card = layout === "card";
   const auto = layout === "auto" || layout === "stream";
@@ -51128,7 +51164,7 @@ function boxGraph({ frames, first: noIn, last: noOut, intro, effects, bigExit = 
     if (v > 0 || before > 0) cmds.push(`${n4(Math.max(0, k / FPS - 1e-3))} lenscorrection@l k1 ${n4(v)}, lenscorrection@l k2 ${n4(v / 2)};`);
     before = v;
   }
-  const chain = split ? [] : frame ? [...FIT] : card ? ["crop='min(iw,ih)':'min(iw,ih)'", `scale=${w}:${h}`, "setsar=1"] : [`fps=${FPS}`, "crop='min(iw,ih)':'min(iw,ih)'", `scale=${SIZE}:${SIZE}`, "setsar=1"];
+  const chain = split ? [] : frame ? [...FIT] : card ? ["crop='min(iw,ih)':'min(iw,ih)'", `scale=${w}:${h}`, "setsar=1"] : boxSegments ? [] : [`fps=${FPS}`, "crop='min(iw,ih)':'min(iw,ih)'", `scale=${SIZE}:${SIZE}`, "setsar=1"];
   if (lens.length) chain.push(`sendcmd=f=${cmdsFile}`, "lenscorrection@l=k1=0:k2=0:i=bilinear");
   if (zooms.length || shakes.length) {
     chain.push(
@@ -51149,6 +51185,10 @@ function boxGraph({ frames, first: noIn, last: noOut, intro, effects, bigExit = 
     const head = `[i${k}]trim=start=${n3(start)}:end=${n3(end)},setpts=PTS-STARTPTS`;
     return l === "stream" ? `${head},split=2[a${k}][b${k}];[a${k}]${crop(crops[0])},scale=1080:${top},setsar=1[t${k}];[b${k}]${crop(crops[1])},scale=1080:${1920 - top},setsar=1[u${k}];[t${k}][u${k}]vstack=inputs=2[s${k}]` : l === "split" ? `${head},split=2[a${k}][b${k}];[a${k}]${crop(crops[0])},scale=1080:960,setsar=1[t${k}];[b${k}]${crop(crops[1])},scale=1080:960,setsar=1[u${k}];[t${k}][u${k}]vstack=inputs=2[s${k}]` : l === "single" ? `${head},${crop(crops[0])},scale=1080:1920,setsar=1[s${k}]` : `${head},split=2[bg${k}][fg${k}];[bg${k}]${BLUR_BG}[bv${k}];[fg${k}]${FIT.join(",")}[fv${k}];[bv${k}][fv${k}]overlay=(W-w)/2:(H-h)/2[s${k}]`;
   };
+  const boxPart = ({ start, end, mode, x }, k) => {
+    const head = `[i${k}]trim=start=${n3(start)}:end=${n3(end)},setpts=PTS-STARTPTS`;
+    return mode === "fit" ? `${head},split=2[bg${k}][fg${k}];[bg${k}]scale=${SIZE}:${SIZE}:force_original_aspect_ratio=increase,crop=${SIZE}:${SIZE},gblur=sigma=24,setsar=1[bv${k}];[fg${k}]scale=${SIZE}:-2,setsar=1[fv${k}];[bv${k}][fv${k}]overlay=(W-w)/2:(H-h)/2[s${k}]` : `${head},crop='min(iw,ih)':'min(iw,ih)':${x ?? "(iw-ow)/2"}:'(ih-oh)/2',scale=${SIZE}:${SIZE},setsar=1[s${k}]`;
+  };
   const parts = segments ?? [{ start: 0, end: length3, layout: "frame", crops: [] }];
   const wash = (e) => {
     const weight = `gte(T,${e.t0})*min(1,max(0,1-(T-${e.t0}-0.35)/0.55))`;
@@ -51159,7 +51199,7 @@ function boxGraph({ frames, first: noIn, last: noOut, intro, effects, bigExit = 
     ...stretch ? [(i, o) => zoomBlur(i, o, sOut ? `1+2.2*pow(max(0,(time-${n4(length3 - 0.3)})/0.3),3)` : "1+2.2*pow(max(0,1-time/0.3),3)")] : []
   ];
   const out = steps.length ? "v0" : "v";
-  const video = auto ? `[0:v]fps=${FPS},split=${parts.length}${parts.map((_, k) => `[i${k}]`).join("")};${parts.map(autoPart).join(";")};${parts.map((_, k) => `[s${k}]`).join("")}concat=n=${parts.length}:v=1:a=0,${[...chain, "format=yuv420p"].join(",")}[${out}]` : split ? `[0:v]fps=${FPS},split=2[sl][sr];[sl]${half("iw/4-ow/2")}[st];[sr]${half("3*iw/4-ow/2")}[sb];${splitTop === "left" ? "[st][sb]" : "[sb][st]"}vstack=inputs=2,${[...chain, "format=yuv420p"].join(",")}[${out}]` : frame || card && cardBackground === "blur" ? `[0:v]fps=${FPS},split=2[bg][fg];[bg]${BLUR_BG}[bgv];[fg]${chain.join(",")}[fgv];[bgv][fgv]overlay=${frame ? "(W-w)/2:(H-h)/2" : `0:${CARD.y}`},format=yuv420p[${out}]` : card && cardBackground === "plain" ? `[0:v]fps=${FPS},${[...chain, `pad=1080:1920:0:${CARD.y}:color=${CARD.color}`, "format=yuv420p"].join(",")}[${out}]` : `[0:v]${card ? `fps=${FPS},` : ""}${[...chain, "format=yuv420p"].join(",")}[${out}]`;
+  const video = boxSegments && !split && !frame && !card ? `[0:v]fps=${FPS},split=${boxSegments.length}${boxSegments.map((_, k) => `[i${k}]`).join("")};${boxSegments.map(boxPart).join(";")};${boxSegments.map((_, k) => `[s${k}]`).join("")}concat=n=${boxSegments.length}:v=1:a=0,${[...chain, "format=yuv420p"].join(",")}[${out}]` : auto ? `[0:v]fps=${FPS},split=${parts.length}${parts.map((_, k) => `[i${k}]`).join("")};${parts.map(autoPart).join(";")};${parts.map((_, k) => `[s${k}]`).join("")}concat=n=${parts.length}:v=1:a=0,${[...chain, "format=yuv420p"].join(",")}[${out}]` : split ? `[0:v]fps=${FPS},split=2[sl][sr];[sl]${half("iw/4-ow/2")}[st];[sr]${half("3*iw/4-ow/2")}[sb];${splitTop === "left" ? "[st][sb]" : "[sb][st]"}vstack=inputs=2,${[...chain, "format=yuv420p"].join(",")}[${out}]` : frame || card && cardBackground === "blur" ? `[0:v]fps=${FPS},split=2[bg][fg];[bg]${BLUR_BG}[bgv];[fg]${chain.join(",")}[fgv];[bgv][fgv]overlay=${frame ? "(W-w)/2:(H-h)/2" : `0:${CARD.y}`},format=yuv420p[${out}]` : card && cardBackground === "plain" ? `[0:v]fps=${FPS},${[...chain, `pad=1080:1920:0:${CARD.y}:color=${CARD.color}`, "format=yuv420p"].join(",")}[${out}]` : `[0:v]${card ? `fps=${FPS},` : ""}${[...chain, "format=yuv420p"].join(",")}[${out}]`;
   const sounds = silent ? [] : effects;
   const audio = [
     `[0:a]${STEREO}[a0]`,
@@ -51183,7 +51223,7 @@ function boxArgs(o) {
     o.file,
     ...o.soundFiles.flatMap((file) => ["-i", file]),
     "-filter_complex",
-    boxGraph(o.piece, o.cmdsFile, o.layout, o.cardBackground, o.splitTop, o.segments).graph,
+    boxGraph(o.piece, o.cmdsFile, o.layout, o.cardBackground, o.splitTop, o.segments, o.boxSegments).graph,
     "-map",
     "[v]",
     "-map",
@@ -51407,18 +51447,30 @@ function particleEvents(story) {
   ].sort((a, b) => a.t - b.t);
 }
 var EDGES = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/su;
-function correctWord(text4, corrections, applied) {
-  const [, lead, core, trail] = EDGES.exec(text4);
-  const hit = corrections.find((c) => c.heard.toLowerCase() === core.toLowerCase());
-  if (!hit) return text4;
-  applied?.set(hit, (applied.get(hit) ?? 0) + 1);
-  const capital = core.charAt(0) !== core.charAt(0).toLowerCase();
-  return lead + (capital ? hit.meant.charAt(0).toUpperCase() + hit.meant.slice(1) : hit.meant) + trail;
+function correctWords(words2, corrections, applied) {
+  const parts = words2.map((w) => EDGES.exec(w.text));
+  const out = [];
+  for (let i = 0; i < words2.length; ) {
+    const hit = corrections.find((c) => c.heard.split(" ").every((h, k) => parts[i + k]?.[2].toLowerCase() === h.toLowerCase()));
+    if (!hit) {
+      out.push(words2[i]);
+      i++;
+      continue;
+    }
+    const n = hit.heard.split(" ").length;
+    const [, lead, core] = parts[i];
+    const trail = parts[i + n - 1][3];
+    applied?.set(hit, (applied.get(hit) ?? 0) + 1);
+    const capital = core.charAt(0) !== core.charAt(0).toLowerCase();
+    out.push({ ...words2[i], text: lead + (capital ? hit.meant.charAt(0).toUpperCase() + hit.meant.slice(1) : hit.meant) + trail, end: words2[i + n - 1].end });
+    i += n;
+  }
+  return out;
 }
 function storyCaptions(story, lines, corrections = [], applied) {
   return story.clips.flatMap((clip, i) => {
     const clipEnd = story.clips[i + 1]?.storyStart ?? story.total;
-    const spoken = lines.map(({ words: words2 }) => words2.filter((w) => (w.start + w.end) / 2 >= clip.start && (w.start + w.end) / 2 < clip.end).map((w) => ({ text: correctWord(w.text, corrections, applied), start: r33(clip.storyStart + w.start - clip.start), end: r33(clip.storyStart + w.end - clip.start) }))).filter((words2) => words2.length > 0).map((words2) => ({ start: words2[0].start, end: words2.at(-1).end, words: words2 }));
+    const spoken = lines.map(({ words: words2 }) => correctWords(words2.filter((w) => (w.start + w.end) / 2 >= clip.start && (w.start + w.end) / 2 < clip.end), corrections, applied).map((w) => ({ text: w.text, start: r33(clip.storyStart + w.start - clip.start), end: r33(clip.storyStart + w.end - clip.start) }))).filter((words2) => words2.length > 0).map((words2) => ({ start: words2[0].start, end: words2.at(-1).end, words: words2 }));
     return captionChunks(spoken).map((chunk) => ({ ...chunk, start: r33(Math.max(chunk.start, clip.storyStart)), end: r33(Math.min(chunk.end, clipEnd)) }));
   });
 }
@@ -51540,6 +51592,9 @@ async function renderStory(input, settings, tools) {
       if (!analyses.has(file) && !cams.get(file)?.cam) analyses.set(file, await analyseShots(file, model, tools, timeoutMs));
     }
   }
+  if (settings.layout === "box" && settings.boxFaces) {
+    for (const { file } of files) if (!analyses.has(file)) analyses.set(file, await analyseShots(file, model, tools, timeoutMs));
+  }
   const boxes = [];
   let seam;
   for (const [i, clip] of timed.clips.entries()) {
@@ -51551,8 +51606,9 @@ async function renderStory(input, settings, tools) {
     const [from, to] = [seek, r33(seek + clip.end - clip.start)];
     const cam = cams.get(files[i]?.file ?? "");
     const segments = cam?.cam ? planStream(cam.frame, cam.cam, from, to) : settings.layout === "auto" || settings.layout === "stream" ? planShots(analyses.get(files[i].file), from, to, settings.splitTop, settings.faceTop) : void 0;
+    const boxSegments = settings.layout === "box" && settings.boxFaces ? planBox(analyses.get(files[i].file), from, to) : void 0;
     seam ??= segments?.find((x) => x.layout === "stream")?.top;
-    await tools.writeText("run", cmdsFile, boxGraph(piece, cmdsFile, settings.layout, cardBackground, settings.splitTop, segments).cmds);
+    await tools.writeText("run", cmdsFile, boxGraph(piece, cmdsFile, settings.layout, cardBackground, settings.splitTop, segments, boxSegments).cmds);
     await ffmpeg(boxArgs({
       file: files[i].file,
       seek,
@@ -51564,7 +51620,8 @@ async function renderStory(input, settings, tools) {
       layout: settings.layout,
       cardBackground,
       splitTop: settings.splitTop,
-      segments
+      segments,
+      boxSegments
     }));
     boxes.push(out);
   }
@@ -51595,7 +51652,8 @@ async function renderStory(input, settings, tools) {
   const rows = headlineRows(plan.headline);
   if (settings.headlineStyle === "box" && rows.length > 0) await renderHeadlineCard(rows, { family: settings.headlineFont || settings.captionFont, size: settings.headlineSize, emoji: headEmoji && available.get(headEmoji) ? emojiPath(headEmoji) : "" }, tools, timeoutMs);
   const applied = /* @__PURE__ */ new Map();
-  await tools.writeText("run", FILES.text, storyTextAss(plan.headline, storyCaptions(done, lines, plan.corrections, applied), text4));
+  const captions2 = storyCaptions(done, lines, plan.corrections, applied);
+  await tools.writeText("run", FILES.text, storyTextAss(plan.headline, captions2, text4));
   const { transitions, pops } = settings.storySounds ? soundPlan(done, (sound) => library.get(sound).seconds) : { transitions: [], pops: [] };
   const audio = [...transitions, ...pops.filter((pop) => pop !== null)].map((a) => ({ ...a, file: `${sfx}/${library.get(a.sound).file}` }));
   await ffmpeg(finalArgs(done.total, emojis.map((m) => ({ file: emojiPath(m.name), at: m.storyTime, until: m.until })), audio.map((a) => ({ ...a, volume: n3(a.volume * settings.sfxVolume) })), settings.layout, cardBackground, settings.headlineFont === "" && settings.captionFont === "Roboto" ? "" : `${tools.stateDir}/fonts`, hits.filter((h) => available.get(h.name)).map((h) => ({ file: emojiPath(h.name), at: h.at })), settings.headlineStyle === "box" && rows.length > 0 ? seam === void 0 ? { file: CARD_FILE, y: Math.round(settings.headlinePosition * 1920) } : { file: CARD_FILE, y: seam + 16, below: true } : void 0));
@@ -51608,6 +51666,9 @@ async function renderStory(input, settings, tools) {
     emojisDropped: [...available].filter(([, found]) => !found).map(([name]) => name),
     sounds: [...audio, ...settings.storySounds ? done.effects.map((e) => ({ sound: e.sound, at: e.storyTime })) : []].map(({ at: at2, sound }) => ({ at: at2, sound })).sort((a, b) => a.at - b.at),
     ...applied.size > 0 ? { corrections: [...applied].map(([{ heard, meant }, words3]) => ({ heard, meant, words: words3 })) } : {},
+    headline: plan.headline,
+    text: captions2.map((c) => c.text.replace(/\\N/g, " ")).join(" "),
+    // the corrected caption words as burned on screen, for the metadata step
     issues: done.issues,
     ...card ? { background: picked } : {}
   };
@@ -51643,6 +51704,7 @@ var DEFAULTS4 = {
   layout: "box",
   splitTop: "left",
   faceTop: 0,
+  boxFaces: false,
   hookTransition: "blur",
   cardBackgrounds: ["plain"],
   headlineFont: "",
@@ -51695,6 +51757,7 @@ var RULES = {
   layout: [(value) => value === "box" || value === "frame" || value === "card" || value === "split" || value === "auto" || value === "stream", "'box', 'frame', 'card', 'split', 'auto' or 'stream'"],
   splitTop: [(value) => value === "left" || value === "right", "'left' or 'right'"],
   faceTop: [between(0, 1920), "a number of pixels from 0 (off) to 1920"],
+  boxFaces: [flag, "true or false"],
   hookTransition: [(value) => value === "blur" || value === "stretch", "'blur' or 'stretch'"],
   cardBackgrounds: [(value) => Array.isArray(value) && value.length > 0 && value.every(folderName), "a non-empty list of 'plain', 'blur' or texture names (plain file names without the .jpg)"],
   headlineFont: [(value) => typeof value === "string" && /^[^,\r\n]*$/.test(value), "a font name without commas or line breaks, or empty"],
@@ -52545,6 +52608,7 @@ var DEFAULTS8 = {
   voice: "kokoro",
   elevenModel: "eleven_v4_turbo",
   elevenVoice: "",
+  formats: "",
   render: true,
   timeoutMs: 18e5
 };
@@ -52557,7 +52621,7 @@ var isObject13 = (value) => typeof value === "object" && value !== null && !Arra
 var whole = (value, min, max) => typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 function readSettings5(config) {
   const merged = { ...DEFAULTS8, ...config };
-  const { mode, lane, hours, minFacts, voice, elevenModel, elevenVoice, render: render2, timeoutMs } = merged;
+  const { mode, lane, hours, minFacts, voice, elevenModel, elevenVoice, formats, render: render2, timeoutMs } = merged;
   if (typeof mode !== "string" || !MODES.includes(mode)) throw new ExecutionFailure(`Shorts setting mode must be one of ${MODES.join(", ")}.`);
   if (typeof lane !== "string") throw new ExecutionFailure("Shorts setting lane must be text (empty keeps job.lane).");
   if (!whole(hours, 1, 240)) throw new ExecutionFailure("Shorts setting hours must be a whole number from 1 to 240.");
@@ -52565,9 +52629,10 @@ function readSettings5(config) {
   if (typeof voice !== "string" || !VOICES.includes(voice)) throw new ExecutionFailure(`Shorts setting voice must be one of ${VOICES.join(", ")}.`);
   if (typeof elevenModel !== "string" || elevenModel.trim() === "") throw new ExecutionFailure("Shorts setting elevenModel must be a non-empty string.");
   if (typeof elevenVoice !== "string") throw new ExecutionFailure("Shorts setting elevenVoice must be text (empty keeps the engine default).");
+  if (typeof formats !== "string") throw new ExecutionFailure("Shorts setting formats must be text (comma list of trending formats, empty = all).");
   if (typeof render2 !== "boolean") throw new ExecutionFailure("Shorts setting render must be true or false.");
   if (!whole(timeoutMs, 1, 36e5)) throw new ExecutionFailure("Shorts setting timeoutMs must be a whole number of milliseconds up to 3600000.");
-  return { mode, lane, timeoutMs, engine: { hours, minFacts, voice, elevenModel, elevenVoice, render: render2 } };
+  return { mode, lane, timeoutMs, engine: { hours, minFacts, voice, elevenModel, elevenVoice, formats, render: render2 } };
 }
 function readResult(text4) {
   let parsed;
@@ -52651,7 +52716,8 @@ var DEFAULTS10 = {
   minSamples: 5,
   explore: 0.2,
   outputKey: "titleStyle",
-  statsKey: "titleStats"
+  statsKey: "titleStats",
+  recentKey: "recentTitles"
 };
 var isObject15 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 var fail4 = (what) => {
@@ -52702,7 +52768,7 @@ function number(config, key, min, max = Infinity) {
 }
 function text3(config, key) {
   const value = config[key] === void 0 ? DEFAULTS10[key] : config[key];
-  if (typeof value !== "string" || key !== "channelHandle" && value === "") fail4(`setting ${key} must be a${key === "channelHandle" ? "" : " non-empty"} string`);
+  if (typeof value !== "string" || (key === "outputKey" || key === "statsKey") && value === "") fail4(`setting ${key} must be a${key === "outputKey" || key === "statsKey" ? " non-empty" : ""} string`);
   return value;
 }
 async function execute18({ input, config }, capabilities = {}) {
@@ -52714,6 +52780,7 @@ async function execute18({ input, config }, capabilities = {}) {
   const channelHandle = text3(config, "channelHandle");
   const outputKey = text3(config, "outputKey");
   const statsKey = text3(config, "statsKey");
+  const recentKey = text3(config, "recentKey");
   const recent = number(config, "recent", 1);
   const settings = { minAgeHours: number(config, "minAgeHours", 0), flopViews: number(config, "flopViews", 0), minSamples: number(config, "minSamples", 1), explore: number(config, "explore", 0, 1) };
   if (!isObject15(input)) throw new ExecutionFailure("Title style pick input must be a plain object (the job).");
@@ -52732,7 +52799,18 @@ async function execute18({ input, config }, capabilities = {}) {
     return fallback(error instanceof Error ? error.message : String(error));
   }
   const { option, stats } = pickStyle(options, uploads, settings, Date.now(), Math.random);
-  return { output: { ...input, [outputKey]: option, [statsKey]: stats }, port: "next" };
+  const newest = [...uploads].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0, 5).map((upload) => upload.title);
+  return { output: { ...input, [outputKey]: option, [statsKey]: stats, ...recentKey && { [recentKey]: newest } }, port: "next" };
+}
+
+// modules/if/index.ts
+var isObject16 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+function execute19({ input, config }) {
+  const condition = typeof config.when === "string" ? /^(\w+(?:\.\w+)*)(!?)=(.*)$/s.exec(config.when) : null;
+  if (!condition) throw new ExecutionFailure('If setting when is required: "key=value" or "key!=value" with a key of letters, digits and _ (dots for a nested value).');
+  if (!isObject16(input)) throw new ExecutionFailure("If input must be a plain object (the job).");
+  const found = String(condition[1].split(".").reduce((at2, key) => isObject16(at2) ? at2[key] : void 0, input)) === condition[3];
+  return { output: input, port: found === (condition[2] !== "!") ? "yes" : "no" };
 }
 
 // services/control-plane/module_registry/index.ts
@@ -52754,7 +52832,8 @@ var moduleRegistry = deepFreeze({
   "instagram-publish": { execute: execute15, capabilities: ["instagram", "tools"] },
   shorts: { execute: execute16, capabilities: ["tools"] },
   "text-check": { execute: execute17, capabilities: [] },
-  "title-pick": { execute: execute18, capabilities: ["youtube"] }
+  "title-pick": { execute: execute18, capabilities: ["youtube"] },
+  if: { execute: execute19, capabilities: [] }
 });
 
 // packages/runtime/src/provider.ts
@@ -52832,9 +52911,9 @@ var printable = (value) => typeof value === "string" ? value : json(value);
 function shorten(text4, max) {
   return text4.length > max ? `${text4.slice(0, max - 1)}\u2026` : text4;
 }
-var isObject16 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var isObject17 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 function summarizeOutput(input, output2) {
-  if (!isObject16(input) || !isObject16(output2)) return shorten(printable(output2), 300);
+  if (!isObject17(input) || !isObject17(output2)) return shorten(printable(output2), 300);
   const changed = Object.keys(output2).filter((key) => json(output2[key]) !== json(input[key])).map((key) => `${key}=${shorten(json(output2[key]), 120)}`);
   const removed = Object.keys(input).filter((key) => !(key in output2)).map((key) => `${key} removed`);
   return [...changed, ...removed].join(", ") || "no changes";
@@ -56028,7 +56107,7 @@ function list2(items, args) {
 function read(tool, args, workspace, agentConfigured) {
   switch (tool) {
     case "autobiz_get_capabilities":
-      return { schemaVersion: 1, agentConfigured, moduleKinds: ["start", "transform", "review", "agent", "approval", "output", "error", "composite", "random", "campaign", "media-fetch", "video-edit", "thumbnail", "youtube-publish", "instagram-publish", "shorts", "text-check", "title-pick"], operators: arrowOperatorPorts, tools: AUTHORING_TOOLS.map(({ name }) => name), layout: { algorithm: "dagre", version: 1, direction: "left-to-right", agentPositioning: false }, limits: { maxOperations: 500, maxRetries: 100, maxPageSize: 100 }, businessSettingsAreMetadata: true };
+      return { schemaVersion: 1, agentConfigured, moduleKinds: ["start", "transform", "review", "agent", "approval", "output", "error", "composite", "random", "campaign", "media-fetch", "video-edit", "thumbnail", "youtube-publish", "instagram-publish", "shorts", "text-check", "title-pick", "if"], operators: arrowOperatorPorts, tools: AUTHORING_TOOLS.map(({ name }) => name), layout: { algorithm: "dagre", version: 1, direction: "left-to-right", agentPositioning: false }, limits: { maxOperations: 500, maxRetries: 100, maxPageSize: 100 }, businessSettingsAreMetadata: true };
     case "autobiz_list_modules":
       return list2(workspace.modules.filter((module) => !args.kind || module.kind === args.kind).map(({ id, name, description, kind, version }) => ({ id, name, description, kind, version })), args);
     case "autobiz_get_module": {

@@ -136,6 +136,9 @@ def _trending(rows, day, skip):
 FORMATS_OFF = frozenset({'casefile'})   # formats the owner switched off: never offered, refused if picked (case files off since 2026-12-05)
 
 
+_allowed = lambda cfg: {f.strip() for f in (cfg.get('formats') or '').split(',') if f.strip()}   # empty = every format
+
+
 def people(job, cfg, run, state):
     now = today()
     # mediaplan found YouTube blocking this runner: another person would hit the same wall, so the run ends here (port 'invalid'
@@ -160,10 +163,11 @@ def people(job, cfg, run, state):
     for c in sorted(kept, key=lambda c: -c['views'])[:12]:
         if not c.get('headlines'): _headlines(c)
     cache.write_text(json.dumps(kept))
+    allowed = _allowed(cfg)
     for c in kept:   # earlier Shorts of the person: shown to the route agent, and the formats that would not repeat one
         c['covered'] = [{k: e.get(k) for k in ('format', 'date', 'title', 'angle')} for e in covered if e.get('qid') == c['qid']]
         fmts = ['tribute'] if pp.died_recently(c['died'], now) else [f for f in formats.FORMATS if f != 'tribute' and f not in FORMATS_OFF]
-        c['formats'] = [f for f in fmts if not pp.repeat_block(c['qid'], f, covered, c['headlines'], now)]
+        c['formats'] = [f for f in fmts if (not allowed or f in allowed) and not pp.repeat_block(c['qid'], f, covered, c['headlines'], now)]
     kept = [c for c in kept if c['formats']]
     cands = sorted(kept, key=lambda c: -c['views'] * min(c['spike'] or 1, 10))[:10]
     if not cands: return 'missing', {'candidates': [], 'agentErrors': ['no trending person left after filters']}, 'no candidates'
@@ -187,6 +191,8 @@ def route(job, cfg, run, state):
     if pp.died_recently(person.get('died'), today()):
         note, fmt = ('' if fmt == 'tribute' else f'died {person["died"]}: format overridden to tribute'), 'tribute'
     elif fmt == 'tribute': return bad(f'{person["name"]} has no recent death (14 days); tribute is not possible')
+    if (allowed := _allowed(cfg)) and fmt not in allowed:
+        return bad(f'{fmt} is not an allowed format here (allowed: {", ".join(sorted(allowed))}); pick a person whose `formats` has one')
     covered = jread(Path(state) / 'trending-covered.json', [])
     if not (job.get('want') or {}).get('person') and (why := pp.repeat_block(qid, fmt, covered, person.get('headlines') or [], today())):
         return bad(f'{person["name"]} as {fmt} would repeat a published Short ({why}): pick a format in their `formats` or someone else')
