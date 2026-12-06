@@ -150,7 +150,10 @@
           "config": {
             "mode": "story",
             "background": "brick",
-            "headlineSize": 76
+            "headlineSize": 76,
+            "headlineStyle": "box",
+            "headlineEmoji": "loudly crying face",
+            "headlineFont": "Roboto"
           }
         },
         {
@@ -161,14 +164,13 @@
             "y": 779
           },
           "config": {
-            "prompt": "Write YouTube Shorts metadata for a clip from the episode in `source` (`source.title`, `source.channel`). `story.headline` is the on-screen headline and `moment.why` says why the moment was chosen. Write the title in the style given by `titleStyle` (the style's name, a colon, then how to write it). `titleStats` shows how this channel's recent titles did: `best` and `worst` are real titles with their views; learn from them and never copy them. Name the person talking, and the famous person they talk about if there is one (people search for names). Words inside quote marks must be words actually said: take them from `moment.quote` (exactly, or a shorter run of its exact words), never from `moment.hook` or `story.headline`, which are our own summaries. The title states the claim or the moment in full, so the controversy is in the title itself: never cut a quote off with … or ..., and never hold back what was said. At most one word in capitals, the word that carries the shock; the rest in normal case. End with at most one emoji, only 😬 😳 👀 😂 🔥 💀 (never 😱 or 🤯), or none. The clip must deliver what the title says. Return only JSON: {\"title\": \"at most 60 characters including the emoji, in the `titleStyle` style, no hashtags\", \"titlePattern\": \"the name of `titleStyle`\", \"description\": \"2 to 3 sentences: a hook line first that teases the moment (YouTube shows about the first 100 characters), then what is said and by whom, then a last line crediting the source exactly as: Source: <source.title> - <source.channel> <source.url>. No filler such as 'the comments are split' or 'decide for yourself'. No hashtags in the description.\", \"hashtags\": [\"6 to 10 words without the # sign: shorts, podcast, the show name, the guest, the host, the topic; letters and digits only, no spaces\"], \"tags\": [\"5 to 8 lowercase search keywords including the show and the guest\"], \"thumbnailText\": \"at most 3 words, uppercase, the reaction a viewer would have\"}. If `agentErrors` is present, fix those problems.",
+            "prompt": "Write YouTube Shorts metadata for a clip from the episode in `source` (`source.title`, `source.channel`). `story.headline` is the on-screen headline and `moment.why` says why the moment was chosen. Write the title in the style given by `titleStyle` (the style's name, a colon, then how to write it). The title is a mystery: a tiny, vague reaction that makes people tap to find out what happened. It says how the moment feels, never what happened: no quote, no claim, no topic, no details. Usually no name; name one person (or \"the <name> situation\") only when the name alone makes people curious. 2 to 6 words, at most 35 characters including the emoji. Write it like a person reacting, in sentence case, with no word in capitals; end it however feels natural (a … only when the style asks for it or the vibe trails off). Find fresh words every time: titles like \"This is insane…\", \"I can't believe this.\" or \"The <name> situation is crazy…\" only show the feel; never reuse their words, and never fall back on the same few reactions (wild, crazy, insane) every time. At most one emoji at the end, only 😭 😬 😳 👀 💀, or none. The title must still be honest: the clip has to be as surprising, funny or wild as it suggests. The clip must deliver what the title says. Return only JSON: {\"title\": \"2 to 6 words, at most 35 characters including the emoji, in the `titleStyle` style, no hashtags\", \"titlePattern\": \"the name of `titleStyle`\", \"description\": \"2 to 3 sentences: a first line that names who is talking and the situation in plain words (the title does not, so search finds the Short through this), then what is said and by whom, then a last line crediting the source exactly as: Source: <source.title> - <source.channel> <source.url>. No filler such as 'the comments are split' or 'decide for yourself'. No hashtags in the description.\", \"hashtags\": [\"6 to 10 words without the # sign: shorts, podcast, the show name, the guest, the host, the topic; letters and digits only, no spaces\"], \"tags\": [\"5 to 8 lowercase search keywords including the show and the guest\"], \"thumbnailText\": \"at most 3 words, uppercase, the reaction a viewer would have\"}. If `agentErrors` is present, fix those problems.",
             "format": "json",
             "inputKeys": [
               "source",
               "moment",
               "story",
-              "titleStyle",
-              "titleStats"
+              "titleStyle"
             ],
             "requiredKeys": [
               "title",
@@ -224,7 +226,7 @@
             "y": 250
           },
           "config": {
-            "prompt": "You are editing a story-style YouTube Short (under 58 seconds) from the episode in `source`, for a channel that posts the most controversial podcast moments. `moment` is the payoff already chosen as the climax (episode seconds). `transcript` is the whole episode as `[start-end] sentence` lines in seconds; `>>` marks a speaker change. Build a story around the payoff that makes someone keep watching to the end: (1) hook: the most inflammatory sentence in the payoff, the claim people will argue about, shown first word for word; one or two whole sentences, 3 to 5 seconds, that someone understands with no context; (2) intro: 3 to 7 seconds from the first minutes of the episode where the host introduces the guest or the topic; (3) beats: 2 to 4 short clips of 4 to 9 seconds, from the six minutes before the payoff, in episode order, that set up the payoff's topic so that each cut follows on from the previous one and the last beat leads straight into the payoff (no unrelated anecdotes); (4) payoff: the given moment, 12 to 25 seconds, ending only after the other person's response and any laughter or reaction have fully played out (it may start slightly earlier, at a sentence start). Every clip starts at a sentence's start time and ends at a sentence's end time, using the times shown. All clips together are at most 55 seconds; use the time: aim for 45 to 55 seconds in total. First set `tone`: `light` for banter, jokes, gossip, a cringe or funny confession, a silly food or dating take, a spat over something trivial; `serious` for war, violence, death, illness, abuse, disasters, crime, or anyone describing real pain or harm. When unsure, choose `serious`. Then, for a light Short, place 3 to 6 effects on the strongest lines, at least 2 seconds apart and inside the clips: each has `at` (episode seconds, right as the line lands), `sound` (one name from the list) and `visual`: zoom (a quick punch-in, for a savage or shocking line), shake (for a loud or explosive moment), flash (for a reveal) or none. Transitions between clips are added automatically, so do not place whooshes. Available sounds (name: seconds): applause: 5.01, bass-drop: 3.91, bubble-pop: 0.2, camera-flash: 1.17, camera-shutter: 0.32, cinematic-braam: 5.01, cinematic-impact: 4.01, clock-ticking: 5.01, crickets: 5.01, crowd-gasp: 1.29, ding: 1.87, dramatic-hit: 3, drum-roll: 4.51, explosion: 4.01, glass-breaking: 3, glitch: 1.14, heartbeat: 6.01, metal-pipe: 2.59, notification-pop: 0.5, punch: 0.61, record-scratch: 0.72, reverse-whoosh: 2, rewind: 2.85, riser: 4.51, suspense-build-up: 4.31, suspense-sting: 1.19, swoosh: 1.73, transition-sweep: 1.18, typing: 4.01, whoosh: 0.22. For a serious Short, place 0 to 2 effects only, with sound `cinematic-impact` or `suspense-sting` and visual `zoom` or `none`. Then, for a light Short, add emoji pop-ups through the whole Short, roughly one at least every 5 seconds (no maximum; two can come close together when the words call for it), each on a word or a reaction with an obvious, fun emoji: a concrete thing that is mentioned (a pregnant woman for 'pregnant', an umbrella for 'umbrella', a church for 'church') or a big emotion (face with tears of joy for a big laugh, exploding head for a shocking claim). Cheeky emojis are welcome in light Shorts when they fit the joke, for example a peach when someone is called thick, an eggplant for male innuendo, eyes for something sus, a hot face for flirting. A serious Short gets no emojis at all (`emojis` is []): no laughing, no jokes, and no sad or shocked faces either, because they trivialise real suffering. Examples of serious: a guest describing the war in Ukraine, a family member's death, a survivor of abuse, a disaster death toll; examples of light: a host roasting a guest's bad dating story, a laugh-out-loud confession, a fight over a silly food take. YouTube's auto-captions sometimes mishear a word, for example 'schools' when the speakers are talking about skulls. In `corrections`, list the single misheard words inside your chosen clips that you are sure about from the context, each as {\"heard\": \"the word as it appears in the transcript\", \"meant\": \"what was actually said\"}; plural and singular are separate entries; use [] when there are none. If `agentErrors` is present, your previous answer was rejected for those reasons; fix them. Return only JSON: {\"headline\": \"at most 6 words, the on-screen title: a clickbait tease that names who is talking and holds back the payoff, e.g. a loaded question or a quote cut off with an ellipsis; one word may be in capitals for punch; no emojis\", \"tone\": \"light\" | \"serious\", \"clips\": [{\"role\": \"hook\" | \"intro\" | \"beat\" | \"payoff\", \"start\": number, \"end\": number, \"why\": \"a few words\"}], \"effects\": [{\"at\": number, \"sound\": \"name\", \"visual\": \"zoom\" | \"shake\" | \"flash\" | \"none\"}], \"emojis\": [{\"sentenceStart\": number, \"word\": \"the exact word from that sentence\", \"glyph\": \"the emoji\", \"name\": \"its CLDR name in lowercase, e.g. umbrella, pregnant woman, face with tears of joy\", \"funny\": true | false}], \"corrections\": [{\"heard\": \"word\", \"meant\": \"word or words\"}]}.",
+            "prompt": "You are editing a story-style YouTube Short (under 58 seconds) from the episode in `source`, for a channel that posts the most controversial podcast moments. `moment` is the payoff already chosen as the climax (episode seconds). `transcript` is the whole episode as `[start-end] sentence` lines in seconds; `>>` marks a speaker change. Build a story around the payoff that makes someone keep watching to the end: (1) hook: the most inflammatory sentence in the payoff, the claim people will argue about, shown first word for word; one or two whole sentences, 3 to 5 seconds, that someone understands with no context; (2) intro: 3 to 7 seconds from the first minutes of the episode where the host introduces the guest or the topic; (3) beats: 2 to 4 short clips of 4 to 9 seconds, from the six minutes before the payoff, in episode order, that set up the payoff's topic so that each cut follows on from the previous one and the last beat leads straight into the payoff (no unrelated anecdotes); (4) payoff: the given moment, 12 to 25 seconds, ending only after the other person's response and any laughter or reaction have fully played out (it may start slightly earlier, at a sentence start). Every clip starts at a sentence's start time and ends at a sentence's end time, using the times shown. All clips together are at most 55 seconds; use the time: aim for 45 to 55 seconds in total. First set `tone`: `light` for banter, jokes, gossip, a cringe or funny confession, a silly food or dating take, a spat over something trivial; `serious` for war, violence, death, illness, abuse, disasters, crime, or anyone describing real pain or harm. When unsure, choose `serious`. Then, for a light Short, place 3 to 6 effects on the strongest lines, at least 2 seconds apart and inside the clips: each has `at` (episode seconds, right as the line lands), `sound` (one name from the list) and `visual`: zoom (a quick punch-in, for a savage or shocking line), shake (for a loud or explosive moment), flash (for a reveal) or none. Transitions between clips are added automatically, so do not place whooshes. Available sounds (name: seconds): applause: 5.01, bass-drop: 3.91, bubble-pop: 0.2, camera-flash: 1.17, camera-shutter: 0.32, cinematic-braam: 5.01, cinematic-impact: 4.01, clock-ticking: 5.01, crickets: 5.01, crowd-gasp: 1.29, ding: 1.87, dramatic-hit: 3, drum-roll: 4.51, explosion: 4.01, glass-breaking: 3, glitch: 1.14, heartbeat: 6.01, metal-pipe: 2.59, notification-pop: 0.5, punch: 0.61, record-scratch: 0.72, reverse-whoosh: 2, rewind: 2.85, riser: 4.51, suspense-build-up: 4.31, suspense-sting: 1.19, swoosh: 1.73, transition-sweep: 1.18, typing: 4.01, whoosh: 0.22. For a serious Short, place 0 to 2 effects only, with sound `cinematic-impact` or `suspense-sting` and visual `zoom` or `none`. Then, for a light Short, add emoji pop-ups through the whole Short, roughly one at least every 5 seconds (no maximum; two can come close together when the words call for it), each on a word or a reaction with an obvious, fun emoji: a concrete thing that is mentioned (a pregnant woman for 'pregnant', an umbrella for 'umbrella', a church for 'church') or a big emotion (face with tears of joy for a big laugh, exploding head for a shocking claim). Cheeky emojis are welcome in light Shorts when they fit the joke, for example a peach when someone is called thick, an eggplant for male innuendo, eyes for something sus, a hot face for flirting. A serious Short gets no emojis at all (`emojis` is []): no laughing, no jokes, and no sad or shocked faces either, because they trivialise real suffering. Examples of serious: a guest describing the war in Ukraine, a family member's death, a survivor of abuse, a disaster death toll; examples of light: a host roasting a guest's bad dating story, a laugh-out-loud confession, a fight over a silly food take. YouTube's auto-captions sometimes mishear a word, for example 'schools' when the speakers are talking about skulls. In `corrections`, list the single misheard words inside your chosen clips that you are sure about from the context, each as {\"heard\": \"the word as it appears in the transcript\", \"meant\": \"what was actually said\"}; plural and singular are separate entries; use [] when there are none. If `agentErrors` is present, your previous answer was rejected for those reasons; fix them. Return only JSON: {\"headline\": \"at most 8 words, all lower case, the caption shown in a white box over the whole Short (a 😭 emoji is added automatically): a funny meme-style setup for the payoff that does not give it away, so it only clicks, and gets funnier, when the viewer reaches the end; written like a viewer's caption, not a news headline; no names unless the joke needs one; no emojis or hashtags\", \"tone\": \"light\" | \"serious\", \"clips\": [{\"role\": \"hook\" | \"intro\" | \"beat\" | \"payoff\", \"start\": number, \"end\": number, \"why\": \"a few words\"}], \"effects\": [{\"at\": number, \"sound\": \"name\", \"visual\": \"zoom\" | \"shake\" | \"flash\" | \"none\"}], \"emojis\": [{\"sentenceStart\": number, \"word\": \"the exact word from that sentence\", \"glyph\": \"the emoji\", \"name\": \"its CLDR name in lowercase, e.g. umbrella, pregnant woman, face with tears of joy\", \"funny\": true | false}], \"corrections\": [{\"heard\": \"word\", \"meant\": \"word or words\"}]}.",
             "format": "json",
             "inputKeys": [
               "source",
@@ -261,7 +263,10 @@
             "y": 309
           },
           "config": {
-            "mode": "check"
+            "mode": "check",
+            "headlineStyle": "box",
+            "headlineEmoji": "loudly crying face",
+            "headlineFont": "Roboto"
           }
         },
         {
@@ -274,13 +279,12 @@
           "config": {
             "channelHandle": "@NoWayClipsHQ",
             "options": [
-              "says: <Name> says '<the claim, quoted in full>', with a few words of context if needed (\"Hasan Piker says he has 'zero Black friends' in Ziwe interview\")",
-              "question: one direct question that names the person and the claim (\"Did Karim just ACCUSE Conan O'Brien of plastic surgery? 👀\")",
-              "statement: what happened in one plain sentence, naming who did it to whom (\"Dylan Sprouse went OFF on Cole's roommate 😬\")",
-              "quote: <Name> on <topic>: '<the full line, never cut off>' (\"Jenny on Angelo's brother: 'I don't like him either'\")"
+              "cutoff: a gut reaction that trails off with … and gives nothing away; it may name the person or the situation, never what happened",
+              "statement: a short complete reaction or verdict, no names and no details, ending with a full stop or nothing",
+              "question: a short, vague question a stunned viewer would ask, with no detail of what was said"
             ],
             "recent": 120,
-            "explore": 0.3
+            "explore": 1
           }
         },
         {
@@ -304,12 +308,16 @@
                 "message": "has a starred-out word; YouTube still reads it, so write around the word instead"
               },
               {
-                "pattern": "(…|\\.\\.\\.)\\s*['\"’”]?\\s*\\p{Extended_Pictographic}?\\s*$",
-                "message": "is cut off with an ellipsis; state the whole claim"
+                "pattern": "(😱|🤯)",
+                "message": "uses 😱 or 🤯, which go with fewer views; use 😭, 😬, 😳, 👀, 💀 or no emoji"
               },
               {
-                "pattern": "(😱|🤯)",
-                "message": "uses 😱 or 🤯, which go with fewer views; use 😬, 😳, 👀, 😂, 🔥, 💀 or no emoji"
+                "pattern": "^.{36,}$",
+                "message": "is too long: write at most 35 characters, a short vague reaction"
+              },
+              {
+                "pattern": "^\\s*(this is insane|i can'?t believe this|the .{1,30} situation is crazy)",
+                "message": "copies an example title word for word; write your own reaction in the same spirit"
               }
             ]
           }
@@ -610,7 +618,7 @@
       ]
     },
     "createdAt": "2026-10-13T01:32:43.003Z",
-    "updatedAt": "2026-12-06T17:55:51.531Z"
+    "updatedAt": "2026-12-06T18:01:26.616Z"
   },
   "modules": [
     {
