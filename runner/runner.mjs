@@ -47242,6 +47242,7 @@ function starterModules() {
       field("listSize", "Candidates in a list", "number", 25),
       field("maxAgeDays", "Maximum upload age (days, 0 = any)", "number", 0),
       field("sort", "List order", "select", "views", ["views", "velocity"]),
+      field("queriesKey", "Job key with extra search texts", "string", ""),
       field("languages", "Caption languages", "json", ["en-orig", "en", "en-US", "en-GB"]),
       field("captionsTimeoutMs", "Captions time limit (ms)", "number", 12e4),
       field("hotspots", "Find hotspots", "boolean", false),
@@ -47647,7 +47648,7 @@ var modelFor = (config, fallback) => {
   return typeof m === "string" && m ? m : fallback;
 };
 var wantsWebSearch = (config) => config?.webSearch === true;
-var webSearchMaxTurns = 12;
+var webSearchMaxTurns = 20;
 var settingsText = (config) => `Configuration: ${JSON.stringify(isRecord(config) ? Object.fromEntries(Object.entries(config).filter(([key]) => key !== "prompt")) : config)}`;
 var agentText = (prompt, input, config) => `${prompt}
 
@@ -49205,6 +49206,8 @@ var DEFAULTS3 = {
   listSize: 25,
   maxAgeDays: 0,
   sort: "views",
+  queriesKey: "",
+  // job key or dotted path (drama.queries) of a list of plain search texts (an agent's), each run as ytsearch<maxResults>: after `queries`
   // captions
   languages: ["en-orig", "en", "en-US", "en-GB"],
   // YouTube's own track first: it times every word; uploaded captions time whole lines
@@ -49417,7 +49420,12 @@ var search = async (job, config, tools, outputKey) => {
     return encode(String(value));
   });
   const expand = (query) => positional(fill(query, /^https?:\/\//.test(query) ? encodeURIComponent : void 0), "search query");
-  const expanded = queries.map(expand);
+  const queriesKey = config.queriesKey ?? DEFAULTS3.queriesKey;
+  if (typeof queriesKey !== "string" || !/^(\w+(\.\w+)*)?$/.test(queriesKey)) throw new ExecutionFailure("media-fetch setting queriesKey must be a job key or dotted path (letters, digits and _) or empty.");
+  const extra = queriesKey ? queriesKey.split(".").reduce((value, key) => isObject4(value) ? value[key] : void 0, job) ?? [] : [];
+  if (!Array.isArray(extra) || extra.some((q2) => typeof q2 !== "string" || !q2.trim() || q2.trim().startsWith("-") || q2.includes("://")))
+    throw new ExecutionFailure(`media-fetch job.${queriesKey} must be a list of plain search texts (no links, none starting with "-").`);
+  const expanded = [...queries.map(expand), ...extra.map((q2) => `ytsearch${maxResults}:${q2.trim()}`)];
   const wanted = squash(fill(titleIncludes));
   const found = /* @__PURE__ */ new Map();
   const failures = [];

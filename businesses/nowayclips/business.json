@@ -30,19 +30,31 @@
           "id": "find-trending",
           "moduleId": "media-fetch",
           "position": {
-            "x": 925,
+            "x": 1220,
             "y": 121
           },
           "config": {
             "mode": "search",
             "pick": "list",
-            "listSize": 25,
+            "listSize": 30,
             "queries": [
-              "https://www.youtube.com/results?search_query=podcast&sp=CAMSBggDEAEYAg%3D%3D",
-              "https://www.youtube.com/results?search_query=interview&sp=CAMSBggDEAEYAg%3D%3D",
-              "https://www.youtube.com/results?search_query=celebrity+interview&sp=CAMSBggDEAEYAg%3D%3D"
+              "https://www.youtube.com/@CallHerDaddy/videos",
+              "https://www.youtube.com/@ClubShayShay/videos",
+              "https://www.youtube.com/@TheoVon/videos",
+              "https://www.youtube.com/@h3podcast/videos",
+              "https://www.youtube.com/@DrinkChamps/videos",
+              "https://www.youtube.com/@BreakfastClubPower1051FM/videos",
+              "https://www.youtube.com/@FirstWeFeast/videos",
+              "https://www.youtube.com/@HowardStern/videos",
+              "https://www.youtube.com/@impaulsive/videos",
+              "https://www.youtube.com/@armchairexpertpod/videos",
+              "https://www.youtube.com/@SmartLess/videos",
+              "https://www.youtube.com/@NoJumper/videos",
+              "https://www.youtube.com/@fullsendpodcast/videos",
+              "https://www.youtube.com/@bffspod/videos",
+              "https://www.youtube.com/@ChicksInTheOffice/videos"
             ],
-            "maxResults": 40,
+            "maxResults": 20,
             "minDuration": 1200,
             "maxDuration": 10800,
             "excludeWords": [
@@ -54,7 +66,10 @@
               "live stream",
               "music video",
               "full match"
-            ]
+            ],
+            "queriesKey": "drama.queries",
+            "sort": "velocity",
+            "maxAgeDays": 14
           }
         },
         {
@@ -65,11 +80,11 @@
             "y": 40
           },
           "config": {
-            "prompt": "You pick one long video for a YouTube Shorts channel that posts celebrity drama from trending podcasts and interviews. Its clips do best when a famous celebrity, musician, athlete, influencer or streamer calls out, exposes or reveals something about another famous person, or confesses something about fame, money, dating or a feud that people argue about in the comments. They do worst when the guest is little known, the topic is niche, or the talk is about politics: skip politicians, political commentators, elections and policy debates. `candidates` are this week's most-viewed long videos (`views`, `duration` in seconds). `buzz` is web research from the past two weeks on which of these people and topics are in the news and why. Rank the candidates: first a famous celebrity who is in a feud, scandal or drama right now according to `buzz`, then the most famous guest, then views; choose the top one. It must be in English and a conversation between people: a podcast, interview or chat show. Skip news coverage, election results, live streams, sport commentary or match analysis, music performances, video essays and anything not in English. Never choose an episode whose main subject is one of these banned topics. YouTube stops showing Shorts on these topics, so never pick one: vaccines, COVID or medical-treatment claims; sexual assault, rape, child abuse, sex crimes or Epstein; murders, killings, executions, autopsies or assassination theories; drug use; a claim that blames a whole ethnic or religious group. Everything else people fight about is fine, including Israel and Jews, race, trans issues, Trump and crude comedy. Never choose an id listed in `rejectedSources`. If `agentErrors` is present, your previous answer was rejected for those reasons; fix them. Return only JSON: the chosen candidate copied exactly, with its `id`, `url`, `title`, `channel`, `duration` and `views`, plus `why` (one sentence).",
+            "prompt": "You pick one long video for a YouTube Shorts channel that posts celebrity drama from trending podcasts and interviews. Its clips do best when a famous celebrity, musician, athlete, influencer or streamer calls out, exposes or reveals something about another famous person, or confesses something about fame, money, dating or a feud that people argue about in the comments. They do worst when the guest is little known, the topic is niche, or the talk is about politics: skip politicians, political commentators, elections and policy debates. `candidates` are this week's most-viewed long videos (`views`, `duration` in seconds). `drama` is web research on this week's biggest celebrity drama stories (`stories`); candidates include their full episodes when YouTube has them, and the latest episodes of celebrity podcasts and chat shows. Rank the candidates: first the episode where a story in `drama` happened, the bigger story first: its title must name the story's person (`who`), not just the show, or it is not that episode, so move on to the next story; then a famous celebrity guest who is in the news right now; then views per day (`velocity`); choose the top one. It must be in English and a conversation between people: a podcast, interview or chat show. Skip news coverage, election results, live streams, sport commentary or match analysis, music performances, video essays and anything not in English. Never choose an episode whose main subject is one of these banned topics. YouTube stops showing Shorts on these topics, so never pick one: vaccines, COVID or medical-treatment claims; sexual assault, rape, child abuse, sex crimes or Epstein; murders, killings, executions, autopsies or assassination theories; drug use; a claim that blames a whole ethnic or religious group. Everything else people fight about is fine, including Israel and Jews, race, trans issues, Trump and crude comedy. Never choose an id listed in `rejectedSources`. If `agentErrors` is present, your previous answer was rejected for those reasons; fix them. Return only JSON: the chosen candidate copied exactly, with its `id`, `url`, `title`, `channel`, `duration` and `views`, plus `why` (one sentence).",
             "format": "json",
             "inputKeys": [
               "candidates",
-              "buzz",
+              "drama",
               "rejectedSources"
             ],
             "requiredKeys": [
@@ -238,23 +253,6 @@
           }
         },
         {
-          "id": "research-buzz",
-          "moduleId": "agent",
-          "position": {
-            "x": 1220,
-            "y": 121
-          },
-          "config": {
-            "prompt": "You research which of this week's trending long videos are at the centre of celebrity drama right now, for a YouTube Shorts channel that posts celebrity drama from podcasts and interviews. `candidates` are the videos (`id`, `title`, `channel`, `views`). Use web search on news and social media coverage from the past two weeks. Work out who the guests and hosts of the most promising candidates are, then search for them and their topics together with words like beef, feud, drama, exposes, slams, backlash, viral or responds. Run at most 6 searches. Find which of these people are in celebrity drama right now: feuds and beef with other famous people, call-outs, break-ups, backlash, viral clips, and how big the story is. Political rows do not count. Reply in plain text. First, one line per candidate you found something for, most controversial first: `<id> | <who or what is controversial and why, one sentence> | <outlet and date>`. Then one line `quiet: <ids>` for candidates whose guest is little known, whose topic nobody is discussing, or that are mainly about politics. Only report what the searches found.",
-            "format": "text",
-            "inputKeys": [
-              "candidates"
-            ],
-            "outputKey": "buzz",
-            "webSearch": true
-          }
-        },
-        {
           "id": "check-story",
           "moduleId": "video-edit",
           "position": {
@@ -333,15 +331,30 @@
               }
             ]
           }
+        },
+        {
+          "id": "find-drama",
+          "moduleId": "agent",
+          "position": {
+            "x": 925,
+            "y": 121
+          },
+          "config": {
+            "format": "json",
+            "webSearch": true,
+            "includeDate": true,
+            "inputKeys": [],
+            "requiredKeys": [
+              "stories",
+              "queries"
+            ],
+            "outputKey": "drama",
+            "prompt": "You find this week's celebrity drama for @NoWayClipsHQ, a YouTube Shorts channel that clips celebrity drama from podcasts and interviews. Use web search on entertainment news and social media from the past 7 days (Pop Base, Pop Crave, Page Six, TMZ, Daily Mail showbiz, Reddit r/popculturechat and r/Fauxmoi, X). Find the 3 to 5 biggest stories (never fewer than 3; a story can be up to 3 weeks old if people are still arguing about it) that started with something a famous person (actor, musician, athlete, influencer, streamer, reality star) said on camera in a podcast, interview or chat show: calling out, exposing or dissing another famous person, a feud or beef, a confession about fame, money, dating or a break-up, or a wild claim about someone famous. Rank them by how many people are talking about them. Skip politicians, political commentators and political stories. YouTube stops showing Shorts on these topics, so never pick one: vaccines, COVID or medical-treatment claims; sexual assault, rape, child abuse, sex crimes or Epstein; murders, killings, executions, autopsies or assassination theories; drug use; a claim that blames a whole ethnic or religious group. Every story needs the real name of the person talking and the show it happened on; drop a story when the searches cannot name them. Search broadly before you pick, with several different searches such as: celebrity podcast drama this week; said on podcast backlash <month year>; <month year> celebrity feud interview; called out on podcast; Pop Crave podcast; Page Six podcast. Work in two rounds. First run 5 or 6 broad searches to collect leads. Then run one search per promising lead to confirm who said it and on which show. Run at most 15 searches in all, then answer. Only report what the searches found. Return only JSON: {\"stories\": [{\"who\": \"the famous person talking\", \"about\": \"the famous person it is about, or empty\", \"show\": \"the podcast or show\", \"said\": \"one sentence on what was said and why people are arguing\", \"outlet\": \"outlet and date\"}], \"queries\": [\"two YouTube search texts per story that find its full episode: the person and the show (Dylan Sprouse Call Her Daddy), and the person with podcast or interview (Dylan Sprouse podcast); plain text, no links\"]}.",
+            "model": "claude-sonnet-5-5"
+          }
         }
       ],
       "edges": [
-        {
-          "id": "start--next--find-trending",
-          "source": "start",
-          "sourcePort": "next",
-          "target": "find-trending"
-        },
         {
           "id": "choose-episode--next--get-transcript",
           "source": "choose-episode",
@@ -463,18 +476,6 @@
           "target": "edit-short"
         },
         {
-          "id": "find-trending--next--research-buzz",
-          "source": "find-trending",
-          "sourcePort": "next",
-          "target": "research-buzz"
-        },
-        {
-          "id": "research-buzz--next--choose-episode",
-          "source": "research-buzz",
-          "sourcePort": "next",
-          "target": "choose-episode"
-        },
-        {
           "id": "download-clips--missing--retry-episode",
           "source": "download-clips",
           "sourcePort": "missing",
@@ -539,6 +540,24 @@
           "source": "check-text",
           "sourcePort": "invalid",
           "target": "retry-metadata"
+        },
+        {
+          "id": "start--next--find-drama",
+          "source": "start",
+          "sourcePort": "next",
+          "target": "find-drama"
+        },
+        {
+          "id": "find-drama--next--find-trending",
+          "source": "find-drama",
+          "sourcePort": "next",
+          "target": "find-trending"
+        },
+        {
+          "id": "find-trending--next--choose-episode",
+          "source": "find-trending",
+          "sourcePort": "next",
+          "target": "choose-episode"
         }
       ],
       "operators": [
@@ -590,7 +609,7 @@
       ]
     },
     "createdAt": "2026-10-13T01:32:43.003Z",
-    "updatedAt": "2026-12-05T23:38:40.291Z"
+    "updatedAt": "2026-12-06T00:29:56.776Z"
   },
   "modules": [
     {
@@ -1100,6 +1119,12 @@
           ]
         },
         {
+          "key": "queriesKey",
+          "label": "Job key with extra search texts",
+          "type": "string",
+          "default": ""
+        },
+        {
           "key": "languages",
           "label": "Caption languages",
           "type": "json",
@@ -1376,6 +1401,7 @@
         "listSize": 25,
         "maxAgeDays": 0,
         "sort": "views",
+        "queriesKey": "",
         "languages": [
           "en-orig",
           "en",
