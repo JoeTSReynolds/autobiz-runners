@@ -377,5 +377,43 @@
       }
     ],
     "needsSourceInfo": true
+  },
+  {
+    "id": "samham-x-clipfarm",
+    "url": "https://contentrewards.com/c/campaigns/fb026000-5eea-4300-be75-ce548251a7c9",
+    "channel": "podcast",
+    "active": true,
+    "brief": "Caption must include #samham\nCaption must mention @samham\nUse approved campaign footage only\nFull brief linked below\n40%+ Tier 1 audience (US,UK,AUS,CA)",
+    "requirements": "Linked rules:\n[https://docs.google.com/document/d/1nTvEkEj9O7WaPQdbjk74dQrPdUDDvjMWmJrZI_TEHWg/edit?usp=sharing]\nCLIP FARM × SAMHAM  |  CAMPAIGN BRIEF\r\nNike HQ Vlog  ·  Creator Guidelines & Requirements \r\n\t \r\n\tCampaign Overview\r\n \r\n\tSamham recently visited Nike’s World Headquarters, getting an exclusive behind-the-scenes look at Nike’s archives, football facilities, product development and sports research.\r\nYour goal is to turn the most entertaining, interesting and surprising moments from his visit into engaging short-form content that builds excitement around his latest YouTube vlog.\r\nFocus on content that naturally appeals to football fans, sneakerheads, sports enthusiasts and general entertainment audiences.\r\n$1.50\r\nCPM\r\n\t$300\r\nMAX PAYOUT\r\n\t$3\r\nMIN PAYOUT\r\n\t40%+\r\nTIER 1 AUDIENCE\r\n\t\r\nCritical Requirements:\r\n1\r\n\tApproved footage only\r\n\tAll footage must come from the approved content library. Outside footage gets rejected.\r\n\t2\r\n\tMake the visit the story\r\n\tThe clip is clearly about Samham at Nike HQ, and it lands on something: a reveal, a reaction or a fact worth knowing.\r\n\t3\r\n\tHook in 2 seconds\r\n\tLead with the strongest moment. Readable subtitles wherever there is speech.\r\n\t4\r\n\tActually edit it\r\n\tRaw, uncut footage gets rejected. Vertical 9:16, built for the feed you post it on.\r\n\t5\r\n\tCaption\r\n\tMust tag #samham & @samham in the caption of every single post\r\n\t6\r\n\tOriginal work only\r\n\tNo reposting another clipper’s edit, no identical reuploads, no bots or paid boosting.\r\n\t\r\nWhere to Post:\r\nPLATFORMS\r\n–  TikTok\r\n–  Instagram Reels\r\n–  YouTube Shorts\r\n\tKEEP IT UP\r\n–  Post stays live 30+ days\r\n–  Likes visible, 0.50%+ engagement\r\n\r\n\r\n\tGET PAID\r\n–  $3 minimum payout\r\n–  $300 max per video\r\n–  40%+ Tier 1 audience\r\n\r\n\r\n\t\r\n\r\n\r\n\r\n\r\n\r\n\r\nApproved Content Library\r\n \r\n\tAll clips must be created using the approved footage linked below. Prioritise the three pieces of priority content before exploring the additional footage.\r\nCONTENT\r\n\tLINK\r\n\tPRIORITY CONTENT\r\n\t\r\n\r\n\tFull YouTube Vlog\r\n\tDownload Here\r\n\tADDITIONAL CONTENT\r\n\t\r\n\r\n\t1.  Nike Archives & Vintage Shoebox\r\n\tDownload Here \r\n\t2.  Indoor Football Drills & Boot Demo\r\n\tDownload Here\r\n\t3.  Shoe Prototypes & Apparel Design\r\n\tDownload Here\r\n\t4. Samham and Zoe Spencer Debate\r\n\tDownload Here\r\n\t\r\n\r\nCreative Direction\r\n \r\n\tEvery clip has to work for someone who has never heard of Samham and has never seen the vlog. Open on the moment, not on a setup, and give it somewhere to land.\r\nContent Angles\r\nCONTENT ANGLE\r\n\tWHAT TO CREATE\r\n\tInside Nike HQ\r\n\tFacilities, unexpected discoveries and moments that give viewers a look inside Nike.\r\n\tFootball & Performance\r\n\tBoot testing, indoor drills, the Sport Research Lab and Nike performance tech first hand.\r\n\tSneakers & Nike History\r\n\tVintage sneakers, the archives, unusual footwear, approved prototypes and apparel design.\r\n\tExperiment with traditional clipping, storytelling edits, curiosity-driven hooks and B-roll montages. You are not locked to one format, as long as the clip ",
+    "checklist": "Use approved campaign footage only\nFull brief linked below\n40%+ Tier 1 audience (US,UK,AUS,CA)",
+    "featured": "Samham",
+    "disclosure": "#ad #samham @samham",
+    "rates": {
+      "tiktok": {
+        "rate": 1.75,
+        "minPayout": 3,
+        "maxPayout": 300
+      },
+      "instagram": {
+        "rate": 1.75,
+        "minPayout": 3,
+        "maxPayout": 300
+      },
+      "youtube": {
+        "rate": 1.75,
+        "minPayout": 3,
+        "maxPayout": 300
+      }
+    },
+    "sources": [
+      {
+        "id": "1Xsn63JDfaBdg7eQ7u3H3pu6NrGICav-v",
+        "url": "https://drive.google.com/file/d/1Xsn63JDfaBdg7eQ7u3H3pu6NrGICav-v/view",
+        "title": "Samham x ClipFarm",
+        "channel": "",
+        "duration": 0
+      }
+    ],
+    "needsSourceInfo": true
   }
 ]
