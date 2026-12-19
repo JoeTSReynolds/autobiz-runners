@@ -415,5 +415,49 @@
       }
     ],
     "needsSourceInfo": true
+  },
+  {
+    "id": "10-000-timthetatman-gaming-campaign",
+    "url": "https://contentrewards.com/c/campaigns/4e8f7d3a-4582-4323-a4e9-56b8a5403ab5",
+    "channel": "gaming",
+    "active": true,
+    "brief": "Caption must include #FortniteFP",
+    "requirements": "",
+    "checklist": "",
+    "featured": "TimTheTatman",
+    "disclosure": "#ad #FortniteFP",
+    "rates": {
+      "tiktok": {
+        "rate": 1,
+        "minPayout": 10,
+        "maxPayout": 750
+      },
+      "instagram": {
+        "rate": 1,
+        "minPayout": 10,
+        "maxPayout": 750
+      },
+      "youtube": {
+        "rate": 1,
+        "minPayout": 10,
+        "maxPayout": 750
+      },
+      "x": {
+        "rate": 1,
+        "minPayout": 10,
+        "maxPayout": 750
+      }
+    },
+    "sources": [
+      {
+        "id": "2962112970",
+        "url": "https://www.twitch.tv/videos/2962112970",
+        "title": "$10,000 TimTheTatMan Gaming Campaign",
+        "channel": "",
+        "duration": 0
+      }
+    ],
+    "needsSourceInfo": true,
+    "noEssay": true
   }
 ]
