@@ -79,6 +79,7 @@ function rulesLinks(json) {
 }
 var YT_CHANNEL = /^https?:\/\/(?:www\.|m\.)?youtube\.com\/(?:@([\w.-]+)|channel\/(UC[\w-]{20,}))(?:\/(?:live|streams|videos|featured))?\/?(?:[?#].*)?$/i;
 var YT_LIVE = /^https?:\/\/(?:www\.|m\.)?youtube\.com\/live\/([\w-]{11})(?:[/?#]|$)/i;
+var DRIVE_FOLDER = /^https:\/\/drive\.google\.com\/.*\/folders\/([\w-]+)/;
 function sourceFromUrl(url, title) {
   const live = YT_LIVE.exec(url)?.[1];
   if (live) return { id: live, url: `https://www.youtube.com/watch?v=${live}${/[?&]t=([\w]+)/.exec(url)?.[1] ? `&t=${/[?&]t=([\w]+)/.exec(url)[1]}` : ""}`, title, channel: "", duration: 0 };
@@ -95,11 +96,12 @@ function sourceFromUrl(url, title) {
   const file = /^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/.exec(url)?.[1];
   return file ? { id: file, url: `https://drive.google.com/file/d/${file}/view`, title, channel: "", duration: 0 } : null;
 }
-function draftFromCampaign(json, candidate, channel, { linked = "", sourceUrl = "", captionTags = [] } = {}) {
+function draftFromCampaign(json, candidate, channel, { linked = "", sourceUrl = "", captionTags = [], footageUrls = [] } = {}) {
   const o = unwrap(json);
   const cfg = o.configuration ?? {}, caption = cfg.rules?.caption ?? {};
   const refs = cfg.referenceMaterial ?? [];
-  const urls = refs.map((r) => String(r.url ?? ""));
+  const approved = footageUrls.filter((u) => `${JSON.stringify(o)} ${linked}`.includes(u) && (sourceFromUrl(u, "") || DRIVE_FOLDER.test(u)));
+  const urls = approved.length ? approved : refs.map((r) => String(r.url ?? ""));
   const sources = [];
   const title = String(o.name ?? "");
   const add = (s) => {
@@ -123,7 +125,7 @@ function draftFromCampaign(json, candidate, channel, { linked = "", sourceUrl = 
     active: false,
     brief: String(cfg.content?.guidelines ?? "").trim(),
     requirements: [own, linked && `Linked rules:
-${linked}`].filter(Boolean).join("\n").slice(0, 3e3),
+${linked}`].filter(Boolean).join("\n").slice(0, 16e3),
     checklist: (cfg.rules?.reviewerOnly ?? []).join("\n"),
     featured: "",
     disclosure: [...new Map(["#ad", ...caption.hashtags ?? [], ...caption.mentions ?? [], ...spoken].map((t) => [t.toLowerCase(), t])).values()].join(" "),
@@ -134,9 +136,10 @@ ${linked}`].filter(Boolean).join("\n").slice(0, 3e3),
     ...noEssay ? { noEssay: true } : {}
   };
 }
-function goLiveProblem(r) {
+function goLiveProblem(r, footageLimited = false) {
   if (!r.sources.length) return "no usable source (YouTube video or Twitch)";
   if (r.sources.some((s) => /[?&]t=/.test(s.url))) return "footage limited to timestamps (needs a human check)";
+  if (footageLimited && r.sources.some((s) => sourceFromUrl(s.url, "")?.channel)) return "the rules only allow certain videos, but the source is a whole channel";
   if (!/^[\p{L}\p{N}][\p{L}\p{N} .'&_-]{1,59}$/u.test(r.featured)) return "no featured person";
   if (r.disclosure.length > 100 || !/^#ad(?: [#@][\p{L}\p{N}_.]+)*$/u.test(r.disclosure)) return `bad disclosure (${r.disclosure.slice(0, 60)})`;
   return null;
@@ -198,9 +201,9 @@ async function fitCheck(candidates, ask, n = 5, lane = "podcast") {
   const intro = lane === "gaming" ? "Our pipeline makes YouTube Shorts and Instagram Reels from a named streamer's Twitch VODs, fully automated (no human editor): viewer-clip hotspots, a facecam-on-top and gameplay-below vertical layout, captions and a headline. For each campaign below, decide whether we can clip it. Accept Twitch VODs and channels, YouTube videos, streams and channels, and public Drive footage. We post from a new page with few followers, and nobody appears or speaks on camera for us. Reject campaigns whose rules need any of: a logo or watermark kept on screen; our own voiceover or reactions; recording our own gameplay or footage; a Kick-only source (not supported yet); a specific sound or song; an existing or established account or a follower minimum; non-English content; saying or showing a link, discount code or call to action in the video. Also reject product promos and supplied ad footage (pack openings, app or store promos): the clips must be a streamer's own stream moments." : `Our pipeline makes YouTube Shorts and Instagram Reels from long-form video. For each campaign below, decide whether we can clip it well. Podcast lane: long-form talking-head video with clear speech. Reject gameplay, trailers, music videos, product demos without talking, and non-English content. We post from a new page with few followers, the clips are fully automated (no human editor), and nobody appears or speaks on camera for us. So also reject campaigns whose rules need any of: an existing or established account, or a follower minimum; the creator's face on camera, a voiceover or reactions; no automated or AI clipping; a brand logo or watermark kept on screen; a specific sound or song.`;
   const prompt = `${intro} ${COMMON}
 
-${top.map((c) => JSON.stringify({ id: c.id, title: c.title, categories: c.categories, description: c.description?.slice(0, 400), ...c.rules ? { rules: c.rules.slice(0, 8e3) } : {} })).join("\n")}
+${top.map((c) => JSON.stringify({ id: c.id, title: c.title, categories: c.categories, description: c.description?.slice(0, 400), ...c.rules ? { rules: c.rules.slice(0, 2e4) } : {} })).join("\n")}
 
-Reply with only a JSON array: [{"id": "...", "fit": true|false, "reason": "...", "featured": "the one person or show the clips must feature, as the campaign names them, or empty if unclear", "captionTags": ["every #hashtag or @mention the rules say must be in the caption, exactly as written"], "sourceUrl": "the official Twitch or YouTube channel URL when the footage is only named in words, or empty"}], one entry per campaign.`;
+Reply with only a JSON array: [{"id": "...", "fit": true|false, "reason": "...", "featured": "only the name of the one person, show or brand the clips must feature (for example Joe Rogan), as the campaign writes it, or empty if unclear", "captionTags": ["every #hashtag or @mention the rules say must be in the caption, exactly as written"], "sourceUrl": "the official Twitch or YouTube channel URL when the footage is only named in words, or empty", "footageLimited": true only if the rules allow just certain videos or files and not everything on a channel, else false, "footageUrls": ["when footageLimited, the URL of every approved video, file or folder, exactly as written in the rules (a link follows its text in <>); never example clips, logos or other assets"]}], one entry per campaign.`;
   let verdicts = [];
   try {
     const reply = await ask(prompt), from = reply.indexOf("["), to = reply.lastIndexOf("]");
@@ -208,9 +211,10 @@ Reply with only a JSON array: [{"id": "...", "fit": true|false, "reason": "...",
     if (Array.isArray(parsed)) verdicts = parsed;
   } catch {
   }
+  const strings = (list) => Array.isArray(list) ? list.filter((t) => typeof t === "string").map((t) => t.trim()) : void 0;
   return top.map((c) => {
     const v = verdicts.find((x) => typeof x === "object" && x !== null && x.id === c.id && typeof x.fit === "boolean");
-    return v ? { id: c.id, fit: v.fit, reason: String(v.reason ?? ""), ...typeof v.featured === "string" ? { featured: v.featured.trim() } : {}, ...typeof v.sourceUrl === "string" && v.sourceUrl.trim() ? { sourceUrl: v.sourceUrl.trim() } : {}, ...Array.isArray(v.captionTags) ? { captionTags: v.captionTags.filter((t) => typeof t === "string").map((t) => t.trim()) } : {} } : { id: c.id, fit: false, reason: "no valid verdict" };
+    return v ? { id: c.id, fit: v.fit, reason: String(v.reason ?? ""), ...typeof v.featured === "string" ? { featured: v.featured.trim() } : {}, ...typeof v.sourceUrl === "string" && v.sourceUrl.trim() ? { sourceUrl: v.sourceUrl.trim() } : {}, ...strings(v.captionTags) ? { captionTags: strings(v.captionTags) } : {}, ...v.footageLimited === true ? { footageLimited: true, footageUrls: strings(v.footageUrls) ?? [] } : {} } : { id: c.id, fit: false, reason: "no valid verdict" };
   });
 }
 function report({ retired, drafted, gamingDrafted, suggested, blocked: skipped, wouldJoin }) {
@@ -292,12 +296,33 @@ async function confirmSources(sources, fetchPublic, driveLinks = []) {
     }
   }
   if (!out.length) for (const link of driveLinks) {
-    const folder = /^https:\/\/drive\.google\.com\/.*\/folders\/([\w-]+)/.exec(link)?.[1];
+    const folder = DRIVE_FOLDER.exec(link)?.[1];
     if (folder) {
       for (const f of await driveVideos(folder, fetchPublic)) if (out.length < MAX_DRIVE_FILES && !out.some((s) => s.id === f.id)) out.push(f);
     }
   }
   return out;
+}
+async function readPageText(page) {
+  const lines = /* @__PURE__ */ new Set();
+  for (let step = 0; step < 60; step++) {
+    const { text, links, end } = await page.evaluate(() => {
+      const root = document.scrollingElement;
+      const box = [...document.querySelectorAll("*")].filter((e) => e === root || /auto|scroll/.test(getComputedStyle(e).overflowY)).reduce((a, b) => b.scrollHeight - b.clientHeight > a.scrollHeight - a.clientHeight ? b : a, root);
+      const seen = { text: document.body.innerText, links: [...document.querySelectorAll('a[href^="http"]')].map((a) => ({ text: a.innerText.trim().split("\n")[0].trim(), href: a.href })), end: box.scrollTop + box.clientHeight >= box.scrollHeight - 2 };
+      box.scrollBy(0, box.clientHeight * 0.7);
+      return seen;
+    });
+    const shown = text.split("\n").map((l) => l.trim()).filter(Boolean);
+    for (const { text: label, href } of links) {
+      const at = shown.findIndex((l) => label && l.includes(label) && !l.includes(`<${href}>`));
+      if (at >= 0 && label !== href) shown[at] += ` <${href}>`;
+    }
+    for (const line of shown) lines.add(line);
+    if (end) break;
+    await page.waitForTimeout(400);
+  }
+  return [...lines].join("\n");
 }
 async function scout(env, deps) {
   const { BUSINESSES_DIR = "businesses", SCOUT_STATE = "data/scout/seen.json", SCOUT_OUT = "scout-out" } = env;
@@ -333,32 +358,70 @@ async function scout(env, deps) {
     const mark = (id, verdict) => {
       seen[id] = { verdict, at: new Date(deps.now()).toISOString() };
     };
+    const readCampaign = async (c, channel) => {
+      const json = await deps.fetchCampaign(c.id), unreadable = [];
+      let linked = "";
+      for (const url of rulesLinks(json)) {
+        try {
+          const text2 = (await deps.readRules(url)).trim();
+          if (!text2) throw new Error("empty");
+          linked += `${linked ? "\n" : ""}[${url}]
+${text2.slice(0, 15e3)}`;
+        } catch {
+          unreadable.push(url);
+        }
+      }
+      linked = linked.slice(0, 2e4);
+      const r = draftFromCampaign(json, c, channel, { linked });
+      return { json, linked, unreadable, draft: r, rules: [...new Set([r.brief, draftFromCampaign(json, c, channel).requirements, r.checklist, linked].filter(Boolean))].join("\n") };
+    };
+    for (const r of autoList.filter((x) => x.active)) {
+      const channel = r.channel === "gaming" ? "gaming" : "podcast", id = uuidOf(r.url);
+      try {
+        const c = { ...all.find((x) => x.id === id) ?? { title: r.id, categories: [] }, id, url: r.url };
+        const { json, linked, unreadable, draft, rules } = await readCampaign(c, channel);
+        if (unreadable.length) {
+          notes.push(`${r.id}: rules page unreadable (${unreadable.join(", ")}), keeps its saved rules`);
+          continue;
+        }
+        if (draft.requirements === r.requirements && draft.brief === r.brief && draft.checklist === r.checklist) continue;
+        const fit = (await fitCheck([{ ...c, rules }], deps.ask, 1, channel))[0];
+        if (fit.reason === "no valid verdict") {
+          notes.push(`${r.id}: rules changed, but the fit check gave no usable answer; asked again next run`);
+          continue;
+        }
+        const { driveLinks, ...next } = draftFromCampaign(json, c, channel, { ...fit, linked });
+        next.sources = await confirmSources(next.sources, deps.fetchPublic, driveLinks);
+        next.featured = fit.featured || r.featured;
+        const problem = goLiveProblem(next, fit.footageLimited);
+        if (problem) {
+          notes.push(`${r.id}: rules changed but not applied: ${problem} ${r.url}`);
+          continue;
+        }
+        Object.assign(r, next, { id: r.id, active: true });
+        notes.push(`${r.id}: rules changed and now followed (${r.sources.length} source${r.sources.length === 1 ? "" : "s"})${fit.fit ? "" : `; it may no longer suit us: ${fit.reason}`} ${r.url}`);
+      } catch (error) {
+        notes.push(`${r.id}: rules not checked: ${message(error)}`);
+      }
+    }
     const wouldJoin = [];
     const runLane = async (channel, list, max) => {
       const drafted = [], unfit = /* @__PURE__ */ new Set(), top = list.slice(0, 10);
       const details = /* @__PURE__ */ new Map(), linked = /* @__PURE__ */ new Map(), unreadable = /* @__PURE__ */ new Set();
       for (const c of top) {
         try {
-          const json = await deps.fetchCampaign(c.id), r = draftFromCampaign(json, c, channel);
-          details.set(c.id, json);
-          let text2 = "";
-          for (const url of rulesLinks(json)) {
-            try {
-              const page_ = (await deps.readRules(url)).trim();
-              if (!page_) throw new Error("empty");
-              text2 += `${text2 ? "\n" : ""}[${url}]
-${page_.slice(0, 6e3)}`;
-            } catch {
-              unreadable.add(c.id);
-              notes.push(`${c.title}: rules page unreadable (${url})`);
-            }
+          const read = await readCampaign(c, channel);
+          details.set(c.id, read.json);
+          linked.set(c.id, read.linked);
+          c.rules = read.rules;
+          for (const url of read.unreadable) {
+            unreadable.add(c.id);
+            notes.push(`${c.title}: rules page unreadable (${url})`);
           }
-          linked.set(c.id, text2.slice(0, 8e3));
-          c.rules = [...new Set([r.brief, r.requirements, r.checklist, linked.get(c.id)].filter(Boolean))].join("\n");
         } catch {
         }
       }
-      const drafted_ = (c, f) => draftFromCampaign(details.get(c.id), c, channel, { linked: linked.get(c.id), sourceUrl: f?.sourceUrl, captionTags: f?.captionTags });
+      const drafted_ = (c, f) => draftFromCampaign(details.get(c.id), c, channel, { ...f, linked: linked.get(c.id) });
       const fits = top.length ? await fitCheck(top, deps.ask, 10, channel) : [];
       const judged = fits.filter((f) => f.reason !== "no valid verdict");
       if (top.length && judged.length < fits.length) notes.push(`Fit check gave no usable answer for ${fits.length - judged.length} of ${fits.length} campaigns; they will be asked again next run`);
@@ -394,12 +457,12 @@ ${page_.slice(0, 6e3)}`;
             continue;
           }
           mark(id, "joined");
-          const json = details.get(c.id) ?? await deps.fetchCampaign(c.id), fit = fits.find((f) => f.id === id), record = details.has(c.id) ? drafted_(c, fit) : draftFromCampaign(json, c, channel, { sourceUrl: fit?.sourceUrl, captionTags: fit?.captionTags });
+          const json = details.get(c.id) ?? await deps.fetchCampaign(c.id), fit = fits.find((f) => f.id === id), record = details.has(c.id) ? drafted_(c, fit) : draftFromCampaign(json, c, channel, { ...fit });
           if (hasKickSource(json)) notes.push(`${c.title}: Kick sources are not supported yet`);
           record.featured = fit?.featured ?? "";
           if (env.SCOUT_AUTO) {
             record.sources = await confirmSources(record.sources, deps.fetchPublic, record.driveLinks);
-            const problem = goLiveProblem(record) ?? (unreadable.has(c.id) ? "rules page unreadable" : null);
+            const problem = goLiveProblem(record, fit?.footageLimited) ?? (unreadable.has(c.id) ? "rules page unreadable" : null);
             if (problem) {
               mark(id, "draft");
               notes.push(`${c.title}: stays a draft: ${problem}`);
@@ -472,11 +535,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       job.child.stdin?.end(prompt);
       return (await job).stdout;
     },
-    // Linked rules pages are untrusted: Docs through the plain-text export, the rest in a clean browser (no session), read as text only.
+    // Linked rules pages are untrusted: Docs through the Markdown export (it keeps the links), the rest in a clean browser (no session), read as text only.
     async readRules(url) {
       const doc = /^https:\/\/docs\.google\.com\/document\/d\/([\w-]+)/.exec(url)?.[1];
       if (doc) {
-        const res = await fetch(`https://docs.google.com/document/d/${doc}/export?format=txt`, { signal: AbortSignal.timeout(2e4) }), text = await res.text();
+        const res = await fetch(`https://docs.google.com/document/d/${doc}/export?format=md`, { signal: AbortSignal.timeout(2e4) }), text = await res.text();
         if (!res.ok || /^\s*<(?:!doctype|html)/i.test(text)) throw new Error(`Google Doc not public (HTTP ${res.status})`);
         return text;
       }
@@ -485,7 +548,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         const rules = await browser.newPage();
         await rules.goto(url, { waitUntil: "domcontentloaded", timeout: 3e4 });
         await rules.waitForTimeout(7e3);
-        return await rules.locator("body").innerText();
+        return await readPageText(rules);
       } finally {
         await browser.close();
       }
@@ -511,5 +574,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 }
 export {
   confirmSources,
+  readPageText,
   scout
 };
