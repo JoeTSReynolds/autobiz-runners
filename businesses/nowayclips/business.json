@@ -1739,7 +1739,8 @@
             "download",
             "index",
             "locate",
-            "frinkiac"
+            "frinkiac",
+            "reject"
           ]
         },
         {
@@ -2168,6 +2169,10 @@
         {
           "id": "missing",
           "label": "Missing"
+        },
+        {
+          "id": "overlap",
+          "label": "overlap"
         }
       ],
       "logging": {

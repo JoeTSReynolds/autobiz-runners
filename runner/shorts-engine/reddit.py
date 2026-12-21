@@ -500,6 +500,9 @@ def pexels_fill(lib, need, state, run, queries=PEXELS_QUERIES):
                     return
 
 
+GONE = re.compile(r"video unavailable|private video|been removed|terminated|members", re.I)
+
+
 def top_up(lib, need, state, run, sources):
     lib.mkdir(parents=True, exist_ok=True)
     recheck_library(lib)
@@ -517,8 +520,9 @@ def top_up(lib, need, state, run, sources):
         fails = fails + 1 if code else 0
         if code:
             error = (out.strip().splitlines() or [""])[-1][:300]
-        with archive.open("a") as f:
-            f.write(vid + "\n")
+        if not code or GONE.search(out):  # a failed download (403, block) stays in the pool
+            with archive.open("a") as f:
+                f.write(vid + "\n")
         for src in run.glob(f"src_{vid}.*"):
             if not code:
                 cut_source(src, lib, vid)

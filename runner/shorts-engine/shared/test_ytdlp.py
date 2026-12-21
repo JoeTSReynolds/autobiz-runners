@@ -11,13 +11,9 @@ ytdlp.run(['-F', 'x'])
 assert seen[-1] == ['yt-dlp', '-F', 'x'], seen
 os.environ['YTDLP_COOKIES_FILE'] = '/tmp/c.txt'
 ytdlp.run(['-F', 'x'])
-# signed in, YouTube's 2026-11-23 player needs the tv variant (yt-dlp#18123); it merges into an existing youtube extractor-args value
-TV = ['--extractor-args', 'youtube:player_js_variant=tv']
-assert seen[-1] == ['yt-dlp', '--cookies', '/tmp/c.txt', *TV, '-F', 'x'], seen
+assert seen[-1] == ['yt-dlp', '--cookies', '/tmp/c.txt', '-F', 'x'], seen
 ytdlp.run(['--cookies', 'mine', 'x'])
-assert seen[-1] == ['yt-dlp', *TV, '--cookies', 'mine', 'x'], seen
-ytdlp.run(['--extractor-args', 'youtube:player_client=web', 'x'])
-assert seen[-1] == ['yt-dlp', '--cookies', '/tmp/c.txt', '--extractor-args', 'youtube:player_js_variant=tv;player_client=web', 'x'], seen
+assert seen[-1] == ['yt-dlp', '--cookies', 'mine', 'x'], seen
 
 # a blocked yt-dlp call (HTTP 429 or bot check) gets a fresh address from AUTOBIZ_NETWORK_RESET_COMMAND and is retried, twice at most
 class R:
@@ -36,6 +32,11 @@ r = ytdlp.run(['x'], capture_output=True, text=True)
 assert calls == [['yt-dlp', 'x'], ['bash', '-c', 'warp rotate']] * 2 + [['yt-dlp', 'x']] and r.returncode == 1, calls
 calls = fake([R(1, "Sign in to confirm you\u2019re not a bot"), R(0)])
 assert ytdlp.run(['x'], capture_output=True, text=True).returncode == 0 and len(calls) == 3, calls  # stops once it works
+calls = fake([R(1, 'ERROR: Unable to download API page: HTTP Error 403: Forbidden (caused by <HTTPError 403: Forbidden>)'), R(0)])
+assert ytdlp.run(['x'], capture_output=True, text=True).returncode == 0 and len(calls) == 3, calls  # the API refusing is the address, not the video
+calls = fake([R(1, 'ERROR: unable to download video data: HTTP Error 403: Forbidden')])
+ytdlp.run(['x'], capture_output=True, text=True)
+assert calls == [['yt-dlp', 'x']], calls
 calls = fake([R(1, 'ERROR: Video unavailable')])
 ytdlp.run(['x'], capture_output=True, text=True)
 assert calls == [['yt-dlp', 'x']], calls  # other errors are not the address's fault

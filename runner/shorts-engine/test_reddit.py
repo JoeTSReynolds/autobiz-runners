@@ -280,6 +280,15 @@ with tempfile.TemporaryDirectory() as d:
     except SystemExit as e:
         assert "Sign in to confirm" in str(e), e
     assert len(calls) == 5, len(calls)
+    # a failed download does not use the video up (live 2026-12: every 403 burnt a source); one that is gone for good is not asked for again
+    assert not (d / "broll-archive.txt").exists(), "failed downloads must stay in the pool"
+    reddit.ytdlp = lambda *a: (1, "ERROR: [youtube] abc: Video unavailable. This video has been removed by the uploader")
+    try:
+        reddit.top_up(d / "lib", 91, d, d, ["@x/shorts"])
+    except SystemExit:
+        pass
+    assert len((d / "broll-archive.txt").read_text().split()) == 5
+    (d / "broll-archive.txt").unlink()
     calls.clear()
     reddit.ytdlp = lambda *a: (calls.append(a), (0, ""))[1]
     reddit.cut_source = lambda src, lib, tag: 0  # every video downloads but yields no usable shot

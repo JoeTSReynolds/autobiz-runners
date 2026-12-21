@@ -316,10 +316,10 @@ var require_queue = __commonJS({
       queue.drained = drained;
       return queue;
       function push(value) {
-        var p = new Promise(function(resolve7, reject) {
+        var p = new Promise(function(resolve7, reject2) {
           pushCb(value, function(err, result) {
             if (err) {
-              reject(err);
+              reject2(err);
               return;
             }
             resolve7(result);
@@ -329,10 +329,10 @@ var require_queue = __commonJS({
         return p;
       }
       function unshift(value) {
-        var p = new Promise(function(resolve7, reject) {
+        var p = new Promise(function(resolve7, reject2) {
           unshiftCb(value, function(err, result) {
             if (err) {
-              reject(err);
+              reject2(err);
               return;
             }
             resolve7(result);
@@ -693,9 +693,9 @@ var require_create_promise = __commonJS({
         reject: null,
         promise: null
       };
-      obj.promise = new Promise((resolve7, reject) => {
+      obj.promise = new Promise((resolve7, reject2) => {
         obj.resolve = resolve7;
-        obj.reject = reject;
+        obj.reject = reject2;
       });
       return obj;
     }
@@ -963,12 +963,12 @@ var require_thenify = __commonJS({
         return;
       }
       debug("thenify");
-      return (resolve7, reject) => {
+      return (resolve7, reject2) => {
         const p = this._loadRegistered();
         return p.then(() => {
           this[kThenifyDoNotWrap] = true;
           return resolve7(this._server);
-        }, reject);
+        }, reject2);
       };
     }
     module.exports = {
@@ -1104,10 +1104,10 @@ var require_avvio = __commonJS({
     inherits(Boot, EE);
     if ("asyncDispose" in Symbol) {
       Boot.prototype[Symbol.asyncDispose] = function() {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve7, reject2) => {
           this.close((err) => {
             if (err) {
-              return reject(err);
+              return reject2(err);
             }
             resolve7();
           });
@@ -1256,10 +1256,10 @@ var require_avvio = __commonJS({
           throw new AVV_ERR_CALLBACK_NOT_FN("close", typeof func);
         }
       } else {
-        promise = new Promise(function(resolve7, reject) {
+        promise = new Promise(function(resolve7, reject2) {
           func = function(err) {
             if (err) {
-              return reject(err);
+              return reject2(err);
             }
             resolve7();
           };
@@ -1281,13 +1281,13 @@ var require_avvio = __commonJS({
         queueMicrotask(this.start.bind(this));
         return;
       }
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve7, reject2) => {
         this._readyQ.push(readyPromiseCB);
         this.start();
         const relativeContext = this._current[0].server;
         function readyPromiseCB(err, context, done) {
           if (err) {
-            reject(err);
+            reject2(err);
           } else {
             resolve7(relativeContext);
           }
@@ -2676,9 +2676,9 @@ var require_promise = __commonJS({
     var { kTestInternals } = require_symbols2();
     function withResolvers() {
       let res, rej;
-      const promise = new Promise((resolve7, reject) => {
+      const promise = new Promise((resolve7, reject2) => {
         res = resolve7;
-        rej = reject;
+        rej = reject2;
       });
       return { promise, resolve: res, reject: rej };
     }
@@ -2911,11 +2911,11 @@ var require_server = __commonJS({
       }
       return this.ready().then(() => {
         if (this[kState].aborted) return;
-        const { promise, resolve: resolve7, reject } = PonyPromise.withResolvers();
+        const { promise, resolve: resolve7, reject: reject2 } = PonyPromise.withResolvers();
         const errEventHandler = (err) => {
           cleanup();
           this[kState].listening = false;
-          reject(err);
+          reject2(err);
         };
         const listeningEventHandler = () => {
           cleanup();
@@ -36234,7 +36234,7 @@ var require_response = __commonJS({
     var { Writable, Readable, addAbortSignal } = __require("node:stream");
     var util = __require("node:util");
     var setCookie = require_set_cookie();
-    function Response(req, onEnd, reject) {
+    function Response(req, onEnd, reject2) {
       http.ServerResponse.call(this, req);
       if (req._lightMyRequest?.payloadAsStream) {
         const read2 = this.emit.bind(this, "drain");
@@ -36249,7 +36249,7 @@ var require_response = __commonJS({
       this.setHeader("foo", "bar");
       this.removeHeader("foo");
       this.assignSocket(getNullSocket());
-      this._promiseCallback = typeof reject === "function";
+      this._promiseCallback = typeof reject2 === "function";
       let called = false;
       const onEndSuccess = (payload) => {
         if (called) return;
@@ -36280,7 +36280,7 @@ var require_response = __commonJS({
           err.code = "LIGHT_ECONNRESET";
         }
         if (this._promiseCallback) {
-          return process.nextTick(() => reject(err));
+          return process.nextTick(() => reject2(err));
         }
         process.nextTick(() => onEnd(err, null));
       };
@@ -37312,9 +37312,9 @@ var require_light_my_request = __commonJS({
         const res = new Response(req, callback);
         return makeRequest(dispatchFunc, server, req, res);
       } else {
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve7, reject2) => {
           const req = new RequestConstructor(options);
-          const res = new Response(req, resolve7, reject);
+          const res = new Response(req, resolve7, reject2);
           makeRequest(dispatchFunc, server, req, res);
         });
       }
@@ -47236,7 +47236,7 @@ function starterModules() {
       field("withdrawAfterHours", "Withdraw pending clips after (hours, 0 = never)", "number", 48)
     ], ["next", "full"]),
     seeded("media-fetch", "Media fetch", "Searches (one pick or a ranked list), reads captions with optional hotspots and sentences, downloads a section or all clips of a story, downloads any video link (HLS included) with yt-dlp, indexes channel transcripts, locates a scene by its dialogue, or finds a Simpsons scene by quote on archive.org (frinkiac).", [
-      field("mode", "Mode", "select", "search", ["search", "captions", "section", "sections", "download", "index", "locate", "frinkiac"]),
+      field("mode", "Mode", "select", "search", ["search", "captions", "section", "sections", "download", "index", "locate", "frinkiac", "reject"]),
       field("queries", "Search queries", "json", ["ytsearch20:{show} full episode", "ytsearch20:{show} uncropped uncut full episode"]),
       field("minDuration", "Minimum duration (s)", "number", 1080),
       field("maxDuration", "Maximum duration (s)", "number", 3600),
@@ -47289,7 +47289,7 @@ function starterModules() {
       field("archiveItem", "archive.org item", "string", "SimpsonsCommentary"),
       field("archiveWindow", "Archive subtitle window (s)", "number", 90),
       field("outputKey", "Output key (empty: the mode's own key)", "string", "")
-    ], ["next", "missing"]),
+    ], ["next", "missing", "overlap"]),
     seeded("video-edit", "Video edit", "Renders a vertical short (pause cuts, crop, saturation, captions, headline, sound effects) or a story Short (hook, intro, beats and payoff with transitions, effects, particles and emoji pop-ups over a textured background); mode check sends a story plan that breaks the rules to invalid before anything is downloaded.", [
       field("mode", "Mode", "select", "short", ["short", "story", "check"]),
       field("width", "Width", "number", 1080),
@@ -47742,7 +47742,7 @@ Input: ${JSON.stringify(stable)}` }, ...imageBlocks];
   };
 }
 function runClaude(args, env, stdin, timeoutMs) {
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve7, reject2) => {
     const child = spawn("claude", args, { env, stdio: ["pipe", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
@@ -47763,11 +47763,11 @@ function runClaude(args, env, stdin, timeoutMs) {
     child.stdin.on("error", () => void 0);
     child.on("error", (error) => {
       clearTimeout(timer);
-      reject(error.code === "ENOENT" ? new Error("Claude CLI is not installed or not on PATH.") : error);
+      reject2(error.code === "ENOENT" ? new Error("Claude CLI is not installed or not on PATH.") : error);
     });
     child.on("close", (code) => {
       clearTimeout(timer);
-      if (failure) reject(failure);
+      if (failure) reject2(failure);
       else resolve7({ stdout, stderr, code });
     });
     child.stdin.end(stdin);
@@ -49278,7 +49278,7 @@ var DEFAULTS3 = {
   // empty: the mode's own key (source, transcript, clip, clips, video, index; candidates for a search list)
   outputKey: ""
 };
-var OUTPUT_KEYS = { search: "source", captions: "transcript", section: "clip", sections: "clips", download: "video", index: "index", locate: "source", frinkiac: "source" };
+var OUTPUT_KEYS = { search: "source", captions: "transcript", section: "clip", sections: "clips", download: "video", index: "index", locate: "source", frinkiac: "source", reject: "source" };
 var WHISPER_MODEL = "base.en";
 var DRIVE = /^https:\/\/drive\.google\.com\/(?:file\/d\/|uc\?(?:[^#]*&)?id=)[\w-]+/;
 var isDrive = (url) => DRIVE.test(url);
@@ -49345,6 +49345,21 @@ function rejectedSources(job) {
   if (!Array.isArray(value) || value.some((id) => typeof id !== "string")) throw new ExecutionFailure("media-fetch job.rejectedSources must be a list of source ids.");
   return value;
 }
+var REJECTED_FILE = "rejected-sources.json";
+var REJECTED_DAYS = 30;
+async function readRejected(tools) {
+  const raw = await tools.readText("state", REJECTED_FILE).catch((error) => {
+    rethrowStop(error);
+  });
+  let parsed;
+  try {
+    parsed = JSON.parse(raw ?? "{}");
+  } catch {
+  }
+  if (!isObject4(parsed)) return {};
+  return Object.fromEntries(Object.entries(parsed).filter(([, entry]) => isObject4(entry) && Date.now() - Date.parse(String(entry.at)) < REJECTED_DAYS * 864e5));
+}
+var rememberRejected = async (tools, id, why) => tools.writeText("state", REJECTED_FILE, JSON.stringify({ ...await readRejected(tools), [id]: { reason: why, at: (/* @__PURE__ */ new Date()).toISOString() } }, null, 2));
 function parseSource(source, name) {
   if (!isObject4(source)) throw new ExecutionFailure(`media-fetch ${name} must be an object.`);
   const { duration } = source;
@@ -49353,7 +49368,7 @@ function parseSource(source, name) {
   return { id: source.id, url: positional(source.url, `${name}.url`), duration: duration || void 0 };
 }
 var sourceOf = (job) => parseSource(job.source, "job.source");
-var BLOCKED = /confirm you.re not a bot|HTTP Error 429/i;
+var BLOCKED = /confirm you.re not a bot|HTTP Error 429|Unable to download API page: HTTP Error 403/i;
 var isBlock = (error) => error instanceof Error && !(error instanceof ExecutionCancelled) && !(error instanceof ExecutionLimitFailure) && BLOCKED.test(error.message);
 var timedOut = (error) => error instanceof ExecutionLimitFailure && /^yt-dlp exceeded its \d+ ms time limit/.test(error.message);
 function ytDlp(config, tools) {
@@ -49795,23 +49810,6 @@ async function channelVideo(yt2, root, rejected, timeoutMs) {
 var VOICE_MODEL = "/models/campplus.onnx";
 var VOICE_CUTOFF = 0.45;
 var VOICE_MAX_WINDOWS = 10;
-function audioCutter(tools, yt2, videoUrl, timeoutMs) {
-  let direct = "";
-  return async (from, length3, file) => {
-    for (let attempt = 0; ; attempt++) {
-      try {
-        direct ||= (await yt2(["-g", "-f", "140/bestaudio", "--no-warnings", "--", videoUrl], timeoutMs)).stdout.trim().split("\n")[0];
-        await tools.run("ffmpeg", ["-v", "error", "-y", "-ss", String(from), "-t", String(length3), "-i", direct, "-ac", "1", "-ar", "16000", file], { timeoutMs });
-        return true;
-      } catch (error) {
-        rethrowStop(error);
-        if (isBlock(error)) throw error;
-        direct = "";
-        if (attempt >= 2) return false;
-      }
-    }
-  };
-}
 var voiceClean = (tools, files, timeoutMs) => tools.run("python3", [VOICE_PY, "remove", ...files], { timeoutMs });
 async function voiceReference(tools, yt2, channel, timeoutMs) {
   const file = `voices/${channel.replace(/[^\w.-]/g, "_")}.json`;
@@ -49825,17 +49823,26 @@ async function voiceReference(tools, yt2, channel, timeoutMs) {
   }
   const listed = (JSON.parse((await yt2(["--flat-playlist", "--playlist-end", "30", "-J", "--no-warnings", "--", `https://www.youtube.com/${channel}/videos`], timeoutMs)).stdout).entries ?? []).filter(isObject4);
   const wavs = [];
+  let failure = "the channel has no finished upload of 5 minutes or more";
   for (const { id, duration } of listed.filter((e) => typeof e.id === "string" && typeof e.duration === "number" && e.duration >= 300 && finished(e)).slice(0, 4)) {
-    const cut = audioCutter(tools, yt2, `https://www.youtube.com/watch?v=${id}`, timeoutMs);
-    for (const percent of [20, 40, 60, 80]) {
-      const wav = `voiceref-${id}-${percent}.wav`;
-      if (await cut(Math.floor(duration * percent / 100), 12, wav)) wavs.push(wav);
+    const starts = [20, 40, 60, 80].map((percent) => Math.floor(duration * percent / 100));
+    const args = ["-f", "140/bestaudio", ...starts.flatMap((start) => ["--download-sections", `*${start}-${start + 12}`]), "-x", "--audio-format", "wav", "--postprocessor-args", "ExtractAudio:-ac 1 -ar 16000", "-o", `voiceref-${id}-%(section_start)d.%(ext)s`, "--no-warnings", "--", `https://www.youtube.com/watch?v=${id}`];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await yt2(args, timeoutMs);
+        wavs.push(...starts.map((start) => `voiceref-${id}-${start}.wav`));
+        break;
+      } catch (error) {
+        rethrowStop(error);
+        if (isBlock(error)) throw error;
+        failure = `the channel's voice samples could not be downloaded: ${reason(error).slice(-200)}`;
+      }
     }
   }
-  if (wavs.length === 0) return void 0;
+  if (wavs.length === 0) return failure;
   try {
     const { embedding, ...kept } = await pyJson(VOICE_PY, tools, timeoutMs, "enroll", `${tools.stateDir}${VOICE_MODEL}`, ...wavs);
-    if (!embedding) return void 0;
+    if (!embedding) return "no single voice stands out in the channel's uploads";
     await tools.writeText("state", file, JSON.stringify({ embedding, ...kept }));
     return embedding;
   } finally {
@@ -49849,7 +49856,7 @@ async function voiceWindows(tools, yt2, { url, embedding, sentences, used, timeo
       await yt2(["-f", "249/250/140", "-N", "8", "--http-chunk-size", "10M", "-o", files[0], "--no-warnings", "--", url], timeoutMs);
     } catch (error) {
       if (error instanceof ExecutionCancelled || error instanceof ExecutionLimitFailure && !/^\S+ exceeded its \d+ ms time limit/.test(error.message) || isBlock(error)) throw error;
-      return void 0;
+      return `the audio could not be downloaded: ${reason(error).slice(-200)}`;
     }
     await tools.writeText("run", files[1], JSON.stringify(embedding));
     await tools.writeText("run", files[2], JSON.stringify(sentences.map(({ start, end }) => ({ start, end }))));
@@ -49892,9 +49899,15 @@ var captions = async (job, config, tools, outputKey) => {
   const archive = isArchive(url);
   const momentsName = momentsFile(config);
   const cap = count(config, "maxPerSourcePerDay", false, true);
-  const rejected = rejectedSources(job);
+  const remembered = await readRejected(tools);
+  const rejected = [.../* @__PURE__ */ new Set([...rejectedSources(job), ...Object.keys(remembered)])];
   const minFree = count(config, "minFreeSpeech");
-  const missing = (why) => ({ output: { ...job, rejectedSources: [...rejected, id], rejectReason: `${id}: ${why}` }, port: "missing" });
+  const missing = (why) => ({ output: { ...job, rejectedSources: [.../* @__PURE__ */ new Set([...rejected, id])], rejectReason: `${id}: ${why}` }, port: "missing" });
+  const spent = async (why) => {
+    await rememberRejected(tools, id, why);
+    return missing(why);
+  };
+  if (Object.hasOwn(remembered, id)) return missing(`rejected before: ${remembered[id].reason}`);
   const drive = isDrive(url);
   const twitch = isTwitch(url);
   let extra = [];
@@ -49975,7 +49988,7 @@ var captions = async (job, config, tools, outputKey) => {
     const json2 = await tools.readText("run", `captions.${language}.json3`);
     const lines = parseCaptions(json2);
     if (lines.length === 0) continue;
-    if (drive && lines.at(-1).end < 180) return missing("drive file under 3 minutes of speech");
+    if (drive && lines.at(-1).end < 180) return spent("drive file under 3 minutes of speech");
     const [sentences, laughs] = [sentencesOf(lines), laughTimes(json2)];
     await tools.writeText("run", WORDS_FILE, JSON.stringify({ lines, sentences, laughs }));
     const entries = unit === "sentence" ? sentences.map((sentence) => sentenceLine(sentence)) : lines.map(transcriptLine);
@@ -49988,22 +50001,23 @@ var captions = async (job, config, tools, outputKey) => {
     const thin = (spans) => {
       if (minFree <= 0 || archive) return void 0;
       const free = sentences.filter((s) => (!fromChannel || s.start <= CHANNEL_TRANSCRIPT_SECONDS) && (!spans || spans.some((w) => s.start >= w.start && s.start <= w.end)) && !(usedMoments.usedMoments ?? []).some((m) => Math.min(m.end, s.end) - Math.max(m.start, s.start) > 0.5 * Math.min(m.end - m.start, s.end - s.start))).reduce((n, s) => n + s.end - s.start, 0);
-      return free < minFree ? missing(`only ${Math.round(free)} s of unused speech`) : void 0;
+      return free < minFree ? spent(`only ${Math.round(free)} s of unused speech`) : void 0;
     };
     let shown;
     let voice = {};
     if (voiceCheck && fromChannel) {
       const embedding = await voiceReference(tools, yt2, channel, downloadTimeoutMs);
-      const checked = embedding && await voiceWindows(tools, yt2, { url, embedding, sentences, used: usedMoments.usedMoments ?? [], timeoutMs: downloadTimeoutMs });
-      if (!checked) return missing("no stretch where the streamer talks");
+      const checked = typeof embedding === "string" ? embedding : await voiceWindows(tools, yt2, { url, embedding, sentences, used: usedMoments.usedMoments ?? [], timeoutMs: downloadTimeoutMs });
+      if (typeof checked === "string") return missing(`voice check: ${checked}`);
+      if (!checked) return spent("no stretch where the streamer talks");
       shown = checked;
       voice = { voice: { other: checked.other } };
     } else {
-      if (!hotspots) return thin() ?? { output: output2, port: "next" };
+      if (!hotspots) return await thin() ?? { output: output2, port: "next" };
       const info2 = await readInfo(tools);
       shown = hotspotsText({ laughs, entries, transcript, info: info2, duration: typeof info2.duration === "number" ? info2.duration : sourceDuration ?? Infinity, window, perKind, extra: fromChannel ? [...extra, ...livelyPoints(entries, usedMoments.usedMoments ?? [])] : extra });
     }
-    const sparse = thin(shown.windows > 0 ? shown.spans : void 0);
+    const sparse = await thin(shown.windows > 0 ? shown.spans : void 0);
     if (sparse) return sparse;
     await tools.writeText("run", HOTSPOTS_FILE, shown.text);
     if (fromChannel && shown.windows > 0) await tools.writeText("run", TRANSCRIPT_FILE, shown.text);
@@ -50049,7 +50063,7 @@ var section = async (job, config, tools, outputKey) => {
   return { output: { ...job, [outputKey]: { file: CLIP_FILE, offset: real ?? from, duration: length3 } }, port: "next" };
 };
 var ROLES = ["hook", "intro", "beat", "moment", "payoff"];
-var sections = async (job, config, tools, outputKey) => {
+var sections = async (job, config, tools, outputKey, ports) => {
   const yt2 = ytDlp(config, tools);
   const maxHeight = count(config, "maxHeight", true);
   const timeoutMs = count(config, "downloadTimeoutMs", true);
@@ -50071,18 +50085,21 @@ var sections = async (job, config, tools, outputKey) => {
   const payoffAt = wanted.findIndex(({ role }) => role === "payoff");
   const payoff = payoffAt < 0 ? void 0 : { source: wanted[payoffAt].source.id, start: clips[payoffAt].start, end: clips[payoffAt].end };
   const usedMoments = momentsName && payoff ? await readMoments(tools, momentsName) : [];
+  const refuse = (id, why, spentReason) => {
+    const refusals = typeof job.momentRefusals === "number" ? job.momentRefusals : 0;
+    if (refusals < 2) return { output: { ...job, momentRefusals: refusals + 1, ...why }, port: ports.includes("overlap") ? "overlap" : "missing" };
+    const { momentOverlap: _, ...rest } = job;
+    return { output: { ...rest, momentRefusals: 0, rejectedSources: [...rejectedSources(job), id], rejectReason: `${id}: ${spentReason}` }, port: "missing" };
+  };
   const others = isObject4(job.voice) && Array.isArray(job.voice.other) && payoff && isObject4(job.source) && job.source.id === payoff.source ? job.voice.other : [];
   if (payoff && others.reduce((n, [from = 0, to = 0]) => n + Math.max(0, Math.min(to, payoff.end) - Math.max(from, payoff.start)), 0) > 0.4 * (payoff.end - payoff.start)) {
-    const refusals = typeof job.momentRefusals === "number" ? job.momentRefusals : 0;
-    return { output: { ...job, momentRefusals: refusals + 1, agentErrors: [`The payoff (${payoff.start}-${payoff.end}) is mostly another voice, not the streamer. Choose a payoff where the streamer speaks, away from the "(other voice)" lines.`] }, port: "missing" };
+    return refuse(payoff.source, { agentErrors: [`The payoff (${payoff.start}-${payoff.end}) is mostly another voice, not the streamer. Choose a payoff where the streamer speaks, away from the "(other voice)" lines.`] }, "its payoffs keep being another voice");
   }
   const scenes = !payoff ? [] : wanted.flatMap(({ role, source }, i) => role === "payoff" || role === "beat" ? [{ source: source.id, start: clips[i].start, end: clips[i].end }] : []);
   for (const scene of [...scenes].sort((a, b) => Number(b.start === payoff?.start) - Number(a.start === payoff?.start))) {
     const used = usedMoments.find((m) => m.source === scene.source && Math.min(m.end, scene.end) - Math.max(m.start, scene.start) > 0.5 * Math.min(m.end - m.start, scene.end - scene.start));
     if (!used) continue;
-    const refusals = typeof job.momentRefusals === "number" ? job.momentRefusals : 0;
-    if (refusals >= 2) return { output: { ...job, momentRefusals: 0, rejectedSources: [...rejectedSources(job), scene.source], rejectReason: `${scene.source}: its good moments are already used` }, port: "missing" };
-    return { output: { ...job, momentRefusals: refusals + 1, momentOverlap: { start: scene.start, end: scene.end, with: { start: used.start, end: used.end } } }, port: "missing" };
+    return refuse(scene.source, { momentOverlap: { start: scene.start, end: scene.end, with: { start: used.start, end: used.end } } }, "its good moments are already used");
   }
   const groups = /* @__PURE__ */ new Map();
   for (const { source, from, to } of wanted) {
@@ -50363,11 +50380,17 @@ var frinkiac = async (job, config, tools, outputKey) => {
   }
   return { output: { ...job, agentErrors: [`None of these quotes is in an unused archive episode: ${quotes.map((quote) => JSON.stringify(quote)).join(", ")}. Choose 6 lines from different, less famous scenes.`] }, port: "missing" };
 };
-var modes = { search, captions, section, sections, download, index, locate, frinkiac };
-async function execute11({ input, config }, { tools }) {
+var reject = async (job, _config, tools) => {
+  const { id } = sourceOf(job);
+  const why = `no moment worth clipping: ${isObject4(job.moment) ? text(job.moment.why).slice(0, 300) : ""}`;
+  await rememberRejected(tools, id, why);
+  return { output: { ...job, rejectedSources: [.../* @__PURE__ */ new Set([...rejectedSources(job), ...Object.keys(await readRejected(tools))])], rejectReason: `${id}: ${why}` }, port: "missing" };
+};
+var modes = { search, captions, section, sections, download, index, locate, frinkiac, reject };
+async function execute11({ input, config, module }, { tools }) {
   if (!tools) throw new ExecutionFailure("media-fetch requires the tools capability.");
   const mode = config.mode ?? DEFAULTS3.mode;
-  if (typeof mode !== "string" || !Object.hasOwn(modes, mode)) throw new ExecutionFailure("media-fetch setting mode must be 'search', 'captions', 'section', 'sections', 'download', 'index', 'locate' or 'frinkiac'.");
+  if (typeof mode !== "string" || !Object.hasOwn(modes, mode)) throw new ExecutionFailure("media-fetch setting mode must be 'search', 'captions', 'section', 'sections', 'download', 'index', 'locate', 'frinkiac' or 'reject'.");
   if (!isObject4(input)) throw new ExecutionFailure("media-fetch input (the job) must be a plain object.");
   const onlyWhen = config.onlyWhen ?? DEFAULTS3.onlyWhen;
   const condition = typeof onlyWhen === "string" ? /^(\w+)(!?)=(.*)$/s.exec(onlyWhen) : null;
@@ -50375,7 +50398,7 @@ async function execute11({ input, config }, { tools }) {
   if (condition && String(input[condition[1]]) === condition[3] === (condition[2] === "!")) return { output: input, port: "next" };
   const outputKey = config.outputKey === void 0 || config.outputKey === "" ? mode === "search" && config.pick === "list" ? "candidates" : OUTPUT_KEYS[mode] : config.outputKey;
   if (typeof outputKey !== "string" || outputKey === "") throw new ExecutionFailure("media-fetch setting outputKey must be a non-empty string.");
-  return modes[mode](input, config, tools, outputKey);
+  return modes[mode](input, config, tools, outputKey, module?.outputs.map((port) => port.id) ?? []);
 }
 
 // modules/video-edit/particles.ts
@@ -52842,7 +52865,7 @@ function runBounded(promise, signal, deadline, limit = providerTimeoutMs) {
   const untilDeadline = deadline - Date.now();
   if (untilDeadline <= 0) return Promise.reject(new ExecutionLimitFailure("Workflow execution exceeded its time limit."));
   const message2 = untilDeadline <= limit ? "Workflow execution exceeded its time limit." : "Provider execution exceeded its time limit.";
-  return new Promise((resolve7, reject) => {
+  return new Promise((resolve7, reject2) => {
     let settled = false;
     const finish = (action) => {
       if (settled) return;
@@ -52851,15 +52874,15 @@ function runBounded(promise, signal, deadline, limit = providerTimeoutMs) {
       signal?.removeEventListener("abort", abort);
       action();
     };
-    const abort = () => finish(() => reject(new ExecutionCancelled()));
+    const abort = () => finish(() => reject2(new ExecutionCancelled()));
     const wait = Math.min(limit, untilDeadline);
-    const timer = Number.isFinite(wait) ? setTimeout(() => finish(() => reject(new ExecutionLimitFailure(message2))), wait) : void 0;
+    const timer = Number.isFinite(wait) ? setTimeout(() => finish(() => reject2(new ExecutionLimitFailure(message2))), wait) : void 0;
     if (signal?.aborted) {
       abort();
       return;
     }
     signal?.addEventListener("abort", abort, { once: true });
-    promise.then((value) => finish(() => resolve7(value)), (error) => finish(() => reject(error)));
+    promise.then((value) => finish(() => resolve7(value)), (error) => finish(() => reject2(error)));
   });
 }
 function boundTools(tools, signal, deadline) {
@@ -53313,11 +53336,6 @@ var readLimitBytes = 32 * 1024 * 1024;
 function storageKey(id) {
   return /^[A-Za-z0-9_-]{1,128}$/.test(id) ? id : createHash("sha256").update(id).digest("hex");
 }
-function signedInArgs(args) {
-  const at2 = args.findIndex((arg, i) => arg === "--extractor-args" && args[i + 1]?.startsWith("youtube:"));
-  if (at2 < 0) return ["--extractor-args", "youtube:player_js_variant=tv", ...args];
-  return args.map((arg, i) => i === at2 + 1 ? `youtube:player_js_variant=tv;${arg.slice("youtube:".length)}` : arg);
-}
 function createRunTools(options) {
   const runDir = resolve(options.runDir);
   const stateDir = resolve(options.stateDir);
@@ -53344,8 +53362,8 @@ function createRunTools(options) {
     if (signal?.aborted) throw new ExecutionCancelled();
     const env = { LANG: "C.UTF-8", LC_ALL: "C.UTF-8" };
     for (const key of ["PATH", "HOME", "TMPDIR", ...toolEnvKeys[tool] ?? []]) if (process.env[key] !== void 0) env[key] = process.env[key];
-    const toolArgs = tool === "yt-dlp" && process.env.YTDLP_COOKIES_FILE ? ["--cookies", process.env.YTDLP_COOKIES_FILE, ...signedInArgs(args)] : [...args];
-    return new Promise((resolvePromise, reject) => {
+    const toolArgs = tool === "yt-dlp" && process.env.YTDLP_COOKIES_FILE ? ["--cookies", process.env.YTDLP_COOKIES_FILE, ...args] : [...args];
+    return new Promise((resolvePromise, reject2) => {
       const child = spawn2(options.executables?.[tool] ?? tool, toolArgs, { cwd: runDir, env, shell: false, detached: true, stdio: ["ignore", "pipe", "pipe"] });
       const stdout = [];
       let stdoutBytes = 0;
@@ -53389,16 +53407,16 @@ function createRunTools(options) {
       child.stderr.on("data", (chunk) => {
         stderr = Buffer.concat([stderr, chunk]).subarray(-stderrKeepBytes);
       });
-      child.on("error", (error) => finish(() => reject(new ExecutionFailure(`${tool} failed (exit ${error.code ?? "spawn"}): ${error.message}`))));
+      child.on("error", (error) => finish(() => reject2(new ExecutionFailure(`${tool} failed (exit ${error.code ?? "spawn"}): ${error.message}`))));
       child.on("exit", () => {
-        if (stopped) finish(() => reject(stopped));
+        if (stopped) finish(() => reject2(stopped));
       });
       child.on(
         "close",
         (code, exitSignal) => finish(() => {
-          if (stopped) reject(stopped);
+          if (stopped) reject2(stopped);
           else if (code === 0) resolvePromise({ stdout: Buffer.concat(stdout).toString("utf8"), stderr: stderr.toString("utf8") });
-          else reject(new ExecutionFailure(`${tool} failed (exit ${code ?? exitSignal}): ${tail()}`));
+          else reject2(new ExecutionFailure(`${tool} failed (exit ${code ?? exitSignal}): ${tail()}`));
         })
       );
     });

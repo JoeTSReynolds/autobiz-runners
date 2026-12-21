@@ -1055,7 +1055,8 @@
             "download",
             "index",
             "locate",
-            "frinkiac"
+            "frinkiac",
+            "reject"
           ]
         },
         {
@@ -1145,6 +1146,12 @@
             "views",
             "velocity"
           ]
+        },
+        {
+          "key": "queriesKey",
+          "label": "Job key with extra search texts",
+          "type": "string",
+          "default": ""
         },
         {
           "key": "languages",
@@ -1423,6 +1430,7 @@
         "listSize": 25,
         "maxAgeDays": 0,
         "sort": "views",
+        "queriesKey": "",
         "languages": [
           "en-orig",
           "en",
@@ -1477,6 +1485,10 @@
         {
           "id": "missing",
           "label": "Missing"
+        },
+        {
+          "id": "overlap",
+          "label": "overlap"
         }
       ],
       "logging": {
@@ -1672,6 +1684,12 @@
           "default": 0
         },
         {
+          "key": "boxFaces",
+          "label": "Box layout follows faces (per camera shot)",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "hookTransition",
           "label": "Hook to intro transition",
           "type": "select",
@@ -1794,6 +1812,7 @@
         "layout": "box",
         "splitTop": "left",
         "faceTop": 0,
+        "boxFaces": false,
         "hookTransition": "blur",
         "cardBackgrounds": [
           "plain"
@@ -2245,6 +2264,12 @@
           "default": ""
         },
         {
+          "key": "formats",
+          "label": "Allowed trending formats (comma list, empty = all)",
+          "type": "string",
+          "default": ""
+        },
+        {
           "key": "render",
           "label": "Render the video",
           "type": "boolean",
@@ -2265,6 +2290,7 @@
         "voice": "kokoro",
         "elevenModel": "eleven_v4_turbo",
         "elevenVoice": "",
+        "formats": "",
         "render": true,
         "timeoutMs": 1800000
       },
@@ -2399,6 +2425,12 @@
           "label": "Stats key",
           "type": "string",
           "default": "titleStats"
+        },
+        {
+          "key": "recentKey",
+          "label": "Job key for the 5 newest titles (empty = off)",
+          "type": "string",
+          "default": "recentTitles"
         }
       ],
       "defaults": {
@@ -2415,12 +2447,46 @@
         "minSamples": 5,
         "explore": 0.2,
         "outputKey": "titleStyle",
-        "statsKey": "titleStats"
+        "statsKey": "titleStats",
+        "recentKey": "recentTitles"
       },
       "outputs": [
         {
           "id": "next",
           "label": "Next"
+        }
+      ],
+      "logging": {
+        "enabled": true,
+        "onSuccess": "{module} completed: {output}",
+        "onFail": "{module} failed: {error}"
+      }
+    },
+    {
+      "id": "if",
+      "name": "If",
+      "description": "Sends the job out of yes or no depending on one condition on the job. The job passes through unchanged.",
+      "kind": "if",
+      "version": 1,
+      "fields": [
+        {
+          "key": "when",
+          "label": "Condition (path=value or path!=value)",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "defaults": {
+        "when": ""
+      },
+      "outputs": [
+        {
+          "id": "yes",
+          "label": "yes"
+        },
+        {
+          "id": "no",
+          "label": "no"
         }
       ],
       "logging": {
