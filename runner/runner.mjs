@@ -49569,6 +49569,11 @@ function quoteAfter(open3, token) {
 function sentencesOf(lines) {
   const words2 = lines.flatMap((line2) => line2.words.map((word, i) => ({ ...word, speakerChange: i === 0 && line2.speakerChange })));
   const sentences = [];
+  const ends = words2.reduce((acc, w) => [...acc, acc.at(-1) + (endsSentence(w.text) ? 1 : 0)], [0]);
+  const unpunctuated = (i) => {
+    const from = Math.max(0, i - 40), to = Math.min(words2.length, i + 40);
+    return (ends[to] - ends[from]) * 20 < to - from;
+  };
   let first = 0;
   let open3 = false;
   let held = 0;
@@ -49577,7 +49582,9 @@ function sentencesOf(lines) {
     open3 = quoteAfter(open3, word.text);
     const hold = endsSentence(word.text) && open3 && held < 3 && word.start - words2[first].start < 12;
     if (hold) held++;
-    if (next && (hold || !endsSentence(word.text)) && !next.speakerChange && Math.round((next.start - word.start) * 1e3) < 1400) return;
+    const ran = next ? word.start - words2[first].start : 0;
+    const cut = unpunctuated(last) && next && (ran >= 4 && next.start - word.start >= 0.9 || next.start - words2[first].start > 8);
+    if (next && !cut && (hold || !endsSentence(word.text)) && !next.speakerChange && Math.round((next.start - word.start) * 1e3) < 1400) return;
     const end = next ? Math.min(next.start - 0.15, word.start + 1.2) : word.start + 1.2;
     sentences.push({ start: words2[first].start, end: seconds(end * 1e3), text: words2.slice(first, last + 1).map((w) => w.text).join(" "), speakerChange: words2[first].speakerChange, first, last });
     first = last + 1;
