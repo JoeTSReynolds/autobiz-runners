@@ -49279,7 +49279,8 @@ var DEFAULTS3 = {
   outputKey: ""
 };
 var OUTPUT_KEYS = { search: "source", captions: "transcript", section: "clip", sections: "clips", download: "video", index: "index", locate: "source", frinkiac: "source", reject: "source" };
-var WHISPER_MODEL = "base.en";
+var WHISPER_MODEL = "small.en";
+var POOR_CAPTIONS_UP_TO = 3 * 3600;
 var DRIVE = /^https:\/\/drive\.google\.com\/(?:file\/d\/|uc\?(?:[^#]*&)?id=)[\w-]+/;
 var isDrive = (url) => DRIVE.test(url);
 var TWITCH_VOD = /^https?:\/\/(?:www\.|m\.)?twitch\.tv\/(?:\w+\/)?videos\/(\d+)/i;
@@ -49753,7 +49754,7 @@ async function twitchCaptions(job, { tools, yt: yt2, language, window, rejected,
   const next = { ...job, source: { ...source, id, url, title: vod.title, channel: login, duration } };
   const stamp4 = twitchStamp(link);
   const campaign = stamp4 === void 0 ? [] : [{ at: stamp4, label: "campaign timestamp", score: Infinity }];
-  const cache = `transcripts/twitch-${id}`;
+  const cache = `transcripts/${WHISPER_MODEL}/twitch-${id}`;
   const [cachedText, cachedPoints] = [await tools.readText("state", `${cache}.json3`), await tools.readText("state", `${cache}.points.json`)];
   if (cachedText && cachedPoints) {
     await tools.writeText("run", `captions.${language}.json3`, cachedText);
@@ -49954,7 +49955,7 @@ var captions = async (job, config, tools, outputKey) => {
       return missing(`twitch: ${reason(error).slice(-200)}`);
     }
   } else if (drive) {
-    const cacheFile = `transcripts/${id}.json3`;
+    const cacheFile = `transcripts/${WHISPER_MODEL}/${id}.json3`;
     const cached = await tools.readText("state", cacheFile);
     if (cached) await tools.writeText("run", `captions.${languages[0]}.json3`, cached);
     else try {
@@ -49979,6 +49980,30 @@ var captions = async (job, config, tools, outputKey) => {
       throw new ExecutionFailure(`${refused} (transcription fallback failed: ${reason(fallback).slice(-200)})`);
     }
   }
+  const betterCaptions = async () => {
+    const saved = `transcripts/${WHISPER_MODEL}/${id}.json3`;
+    const cachedText = await tools.readText("state", saved);
+    if (cachedText) {
+      await tools.writeText("run", `captions.${languages[0]}.json3`, cachedText);
+      return;
+    }
+    const words2 = [];
+    for (const language of languages) {
+      const lines = parseCaptions(await tools.readText("run", `captions.${language}.json3`));
+      if (lines.length) {
+        words2.push(...lines.flatMap((line2) => line2.words));
+        break;
+      }
+    }
+    const ends = words2.filter((word) => endsSentence(word.text)).length;
+    if (words2.length < 200 || ends * 40 >= words2.length || !sourceDuration || sourceDuration > POOR_CAPTIONS_UP_TO) return;
+    try {
+      await transcribe(Math.max(downloadTimeoutMs, Math.round(sourceDuration * 1e3)));
+      await tools.writeText("state", saved, await tools.readText("run", `captions.${languages[0]}.json3`) ?? "");
+    } catch (error) {
+      if (error instanceof ExecutionCancelled || error instanceof ExecutionLimitFailure && !/^\S+ exceeded its \d+ ms time limit/.test(error.message)) throw error;
+    }
+  };
   const captioned = async () => {
     for (const language of languages) if (parseCaptions(await tools.readText("run", `captions.${language}.json3`)).length) return true;
     return false;
@@ -49991,6 +50016,7 @@ var captions = async (job, config, tools, outputKey) => {
       return missing(`transcription failed: ${reason(fallback).slice(-200)}`);
     }
   }
+  if (!archive && !twitch && !drive && !fromChannel) await betterCaptions();
   for (const language of languages) {
     const json2 = await tools.readText("run", `captions.${language}.json3`);
     const lines = parseCaptions(json2);

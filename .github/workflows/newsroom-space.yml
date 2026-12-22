@@ -13,7 +13,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 350 # GitHub stops a job at 360; a first transcription of a long video can take an hour or more
     steps:
       - name: Check YouTube token for JTSRScience
         env:
@@ -124,7 +124,7 @@ jobs:
           printf '%s' "$YOUTUBE_TOKEN" > data/state/youtube-tokens/JTSRScience.json
       - name: "Run Newsroom Space"
         env:
-          AUTOBIZ_RUN_TIMEOUT_MS: '3600000'
+          AUTOBIZ_RUN_TIMEOUT_MS: '19800000' # 330 min, inside the 350-minute job: a first transcription of a long video can take over an hour
           AGENT_CLI: claude
           AGENT_MODEL: claude-haiku-5-5
           AGENT_TIMEOUT_MS: '180000'
