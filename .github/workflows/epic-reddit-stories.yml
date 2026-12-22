@@ -113,6 +113,8 @@ jobs:
           restore-keys: |
             state/epic-reddit-stories/
             state-epic-reddit-stories-4
+      - name: Restore business assets
+        run: mkdir -p data/state/businesses/5f597bb3-9437-4ceb-9ea1-1f14423d9ce0 && cp -Rn businesses/epic-reddit-stories/seed/. data/state/businesses/5f597bb3-9437-4ceb-9ea1-1f14423d9ce0/
       - name: Write credentials for EpicRedditStories101
         env:
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_EPICREDDITSTORIES101 }}

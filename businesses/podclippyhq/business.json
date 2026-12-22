@@ -635,7 +635,7 @@
             "x": 1549,
             "y": 679
           },
-          "maxRetries": 4
+          "maxRetries": 25
         },
         {
           "id": "retry-moment",
@@ -676,7 +676,7 @@
       ]
     },
     "createdAt": "2026-11-19T00:50:55.049Z",
-    "updatedAt": "2026-12-21T14:59:51.482Z"
+    "updatedAt": "2026-12-22T23:07:04.987Z"
   },
   "modules": [
     {

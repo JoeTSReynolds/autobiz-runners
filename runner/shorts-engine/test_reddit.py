@@ -46,7 +46,15 @@ with tempfile.TemporaryDirectory() as d:
     port, out, _ = reddit.posts({"lane": "reddit"}, {}, d, d / "state")
     assert port == "next" and [x["id"] for x in out["candidates"]][:1] == ["b2"] and out["laneContext"]["channelName"] == reddit.lane_cfg()["channelName"], out
     assert "a1" not in [x["id"] for x in out["candidates"]]
+    # Reddit blocked and the archive down (live 2026-12-22): the posts left over from the last fetch are used, minus the ones told since
+    reddit.fetch_sub = lambda sub, wait=True: reddit.parse_feed(feed(entry("b2", "Fresh one"), entry("c3", "Left over")), sub)
+    reddit.posts({}, {}, d, d / "state")
+    (d / "state" / "used.json").write_text('["a1", "b2"]')
     reddit.fetch_sub = lambda sub, wait=True: []
+    for _ in range(2):  # an outage must not empty the saved list
+        port, out, _ = reddit.posts({}, {}, d, d / "state")
+        assert port == "next" and [x["id"] for x in out["candidates"]] == ["c3"], out
+    (d / "state" / "used.json").write_text('["a1", "b2", "c3"]')
     assert reddit.posts({}, {}, d, d / "state")[0] == "missing"
 
 # archive fallback maps the JSON fields to candidates
@@ -297,6 +305,15 @@ with tempfile.TemporaryDirectory() as d:
     except SystemExit:
         pass
     assert len(calls) == 45, len(calls)
+    # every source used (live 2026-12-22, after 8 weeks): new videos first, then the ones used longest ago
+    (d / "broll-archive.txt").write_text("".join(f"vid{i:08d}\n" for i in [5, 6, 7, 5, *range(8, 100), *range(5)][:-1]) + "px000000009\n")
+    calls.clear()
+    try:
+        reddit.top_up(d / "lib", 24, d, d, ["@x/shorts"])
+    except SystemExit:
+        pass
+    got = [a[-1].rsplit("/", 1)[-1] for a in calls]
+    assert got == [f"vid{i:08d}" for i in [4, 6, 7, 5, *range(8, 16)]], got
 # every yt-dlp call goes through ytdlp.run, which adds the cookies and takes a fresh address when YouTube blocks this one
 class _R:
     returncode, stdout, stderr = 1, "out ", "ERROR: HTTP Error 429"
@@ -334,6 +351,13 @@ with tempfile.TemporaryDirectory() as d:
     assert asked[0][1] == {"Authorization": "k"} and "orientation=portrait" in asked[0][0] and "query=slime" in asked[0][0], asked[0]
     assert "px000001001" in (d / "broll-archive.txt").read_text()
     assert not list(d.glob("src_*")), "downloads are deleted after cutting"
+    # all clips on a page used: later pages are asked, five a query at most
+    os.environ["PEXELS_API_KEY"] = "k"; asked.clear()
+    try:
+        reddit.pexels_fill(lib, 99, d, d, ["slime"])
+    finally:
+        del os.environ["PEXELS_API_KEY"]
+    assert [a[0].rsplit("page=", 1)[1] for a in asked] == ["1", "2", "3", "4", "5"], asked
     # no key: nothing is asked
     asked.clear(); reddit.pexels_fill(lib, 99, d, d, ["slime"]); assert asked == []
 reddit.get_json, reddit.fetch_file = real_get_json, real_fetch

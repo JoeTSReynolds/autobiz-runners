@@ -163,7 +163,11 @@ def posts(job, cfg, run, state):
         sc = series_candidate(u, fetch_post(u["originalId"]))
         if sc:
             series.append(sc)
-    cands = (series + round_robin(by_sub, 25))[:25]
+    # Reddit blocks cloud addresses and the archive has outages: fill up with the unused posts of earlier fetches.
+    saved = state / "candidates.json"
+    found = {c["id"]: c for c in series + round_robin(by_sub, 25)}
+    cands = list({**found, **{c["id"]: c for c in jread(saved, []) if c["id"] not in used and c["id"] not in found}}.values())[:25]
+    saved.write_text(json.dumps(cands))
     return ("next" if cands else "missing"), {"candidates": cands, "laneContext": {"channelName": lane["channelName"]}}, f"{len(cands)} candidates, {len(series)} series"
 
 
@@ -472,7 +476,7 @@ def pexels_fill(lib, need, state, run, queries=PEXELS_QUERIES):
     done = set(archive.read_text().split()) if archive.exists() else set()
     have = lambda: len(list(lib.glob("seg_*.mp4")))
     for q in queries:
-        for page in (1, 2):  # bounded: two pages a query
+        for page in range(1, 6):  # bounded: five pages a query
             if have() >= need:
                 return
             try:
@@ -507,9 +511,11 @@ def top_up(lib, need, state, run, sources):
     lib.mkdir(parents=True, exist_ok=True)
     recheck_library(lib)
     archive = state / "broll-archive.txt"
-    done = set(archive.read_text().split()) if archive.exists() else set()
-    pool = [i for i in source_ids(state, sources) if i not in done]
+    used = list(dict.fromkeys(reversed(archive.read_text().split()))) if archive.exists() else []  # latest use first
+    ids = source_ids(state, sources)
+    pool = list(set(ids) - set(used))
     random.shuffle(pool)
+    pool += [i for i in reversed(used) if i in ids]  # the channels run out after about 8 weeks: then the video used longest ago
     error, fails = "", 0
     for vid in pool[:max(12, need // 2)]:  # a video gives at most 4 shots, about 2 after the text filter
         if len(list(lib.glob("seg_*.mp4"))) >= need:

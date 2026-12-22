@@ -49348,6 +49348,7 @@ function rejectedSources(job) {
 }
 var REJECTED_FILE = "rejected-sources.json";
 var REJECTED_DAYS = 30;
+var NO_MOMENT = "no moment worth clipping";
 async function readRejected(tools) {
   const raw = await tools.readText("state", REJECTED_FILE).catch((error) => {
     rethrowStop(error);
@@ -49358,7 +49359,7 @@ async function readRejected(tools) {
   } catch {
   }
   if (!isObject4(parsed)) return {};
-  return Object.fromEntries(Object.entries(parsed).filter(([, entry]) => isObject4(entry) && Date.now() - Date.parse(String(entry.at)) < REJECTED_DAYS * 864e5));
+  return Object.fromEntries(Object.entries(parsed).filter(([, entry]) => isObject4(entry) && Date.now() - Date.parse(String(entry.at)) < (String(entry.reason).startsWith(NO_MOMENT) ? 1 : REJECTED_DAYS) * 864e5));
 }
 var rememberRejected = async (tools, id, why) => tools.writeText("state", REJECTED_FILE, JSON.stringify({ ...await readRejected(tools), [id]: { reason: why, at: (/* @__PURE__ */ new Date()).toISOString() } }, null, 2));
 function parseSource(source, name) {
@@ -50415,7 +50416,7 @@ var frinkiac = async (job, config, tools, outputKey) => {
 };
 var reject = async (job, _config, tools) => {
   const { id } = sourceOf(job);
-  const why = `no moment worth clipping: ${isObject4(job.moment) ? text(job.moment.why).slice(0, 300) : ""}`;
+  const why = `${NO_MOMENT}: ${isObject4(job.moment) ? text(job.moment.why).slice(0, 300) : ""}`;
   await rememberRejected(tools, id, why);
   return { output: { ...job, rejectedSources: [.../* @__PURE__ */ new Set([...rejectedSources(job), ...Object.keys(await readRejected(tools))])], rejectReason: `${id}: ${why}` }, port: "missing" };
 };
