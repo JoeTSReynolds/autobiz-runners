@@ -111,6 +111,18 @@ def fetch_sub(sub, wait=True):
         return []
 
 
+def fetch_combined(subs):
+    """Top posts of several subreddits in one feed through rss2json, for when Reddit and the archive both refuse. 10 posts a feed; it limits new feeds a day."""
+    feed = f"https://www.reddit.com/r/{'+'.join(subs)}/top/.rss?t=week"
+    try:
+        items = json.loads(get("https://api.rss2json.com/v1/api.json?rss_url=" + urllib.parse.quote(feed, safe="")))["items"]
+        return [{"id": i["guid"].removeprefix("t3_"), "subreddit": re.search(r"/r/([^/]+)/", i["link"]).group(1), "title": html.unescape(i["title"]).strip(),
+                 "text": html_text(i["content"].split("<!-- SC_ON -->")[0]), "url": i["link"]} for i in items]
+    except Exception as e:
+        print(f"rss2json failed: {e}", file=sys.stderr)
+        return []
+
+
 def keep(cands, used):
     return [c for c in cands if c["id"] not in used and 600 <= len(c["text"]) <= 5000
             and not c["text"].startswith(("[removed]", "[deleted]")) and not is_update(c["title"])]
@@ -147,12 +159,17 @@ def series_candidate(upd, orig):
 
 def posts(job, cfg, run, state):
     lane, used = lane_cfg(), set(jread(state / "used.json", []))
-    by_sub, updates = {}, []
+    by_sub, updates, unread = {}, [], []
     for i, sub in enumerate(lane["subreddits"]):
         seen = {c["id"] for v in by_sub.values() for c in v}
         found = fetch_sub(sub, wait=i > 0)
+        if not found:
+            unread.append(sub)
         by_sub[sub] = [c for c in keep(found, used) if c["id"] not in seen]
         updates += [c for c in found if is_update(c["title"]) and c.get("originalId")]
+    for i in range(0, len(unread), 5):
+        for c in keep(fetch_combined(unread[i:i + 5]), used):
+            by_sub.setdefault(c["subreddit"], []).append(c)
     series, tried = [], set()
     for u in updates:
         if len(tried) >= SERIES_FETCHES:
@@ -411,13 +428,13 @@ def segment_has_text(seg):
     return False
 
 
-def cut_source(src, lib, tag):
+def cut_source(src, lib, tag, uses=0):
     code, out = sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src)
     dur, made = float(out) if not code and out else 0, 0
     slots = int((dur - 2.0) // 3.2)
     # at most 4 shots per video, spread over it, so one craft doesn't fill the Short
     for k in range(min(4, slots)):
-        t = 1.0 + (k * slots // min(4, slots)) * 3.2
+        t = 1.0 + (k * slots // min(4, slots) + uses) % slots * 3.2  # a video used before gives the shots after last time's
         # setpts first (1.3x faster), then centre 9:16, zoom to drop corner logos and the bottom-centre channel watermark
         vf = ("setpts=PTS/1.3,crop='min(iw,ih*9/16)':'min(ih,iw*16/9)',crop=iw*0.88:ih*0.88:(iw-ow)/2:ih*0.02,scale=720:1280:flags=lanczos,setsar=1,"
               "eq=saturation=1.2:contrast=1.05,fps=30,format=yuv420p")
@@ -511,7 +528,8 @@ def top_up(lib, need, state, run, sources):
     lib.mkdir(parents=True, exist_ok=True)
     recheck_library(lib)
     archive = state / "broll-archive.txt"
-    used = list(dict.fromkeys(reversed(archive.read_text().split()))) if archive.exists() else []  # latest use first
+    log = archive.read_text().split() if archive.exists() else []
+    used = list(dict.fromkeys(reversed(log)))  # latest use first
     ids = source_ids(state, sources)
     pool = list(set(ids) - set(used))
     random.shuffle(pool)
@@ -531,7 +549,7 @@ def top_up(lib, need, state, run, sources):
                 f.write(vid + "\n")
         for src in run.glob(f"src_{vid}.*"):
             if not code:
-                cut_source(src, lib, vid)
+                cut_source(src, lib, vid, log.count(vid))
             src.unlink()
     if len(list(lib.glob("seg_*.mp4"))) < need:
         pexels_fill(lib, need, state, run)

@@ -39,6 +39,9 @@ subs = {s: [dict(id=f"{s}{i}", subreddit=s, title="t", text="w " * 400, url="u")
 mixed = reddit.round_robin(subs, 7)
 assert [m["id"] for m in mixed] == ["a0", "b0", "c0", "a1", "b1", "c1", "a2"], [m["id"] for m in mixed]
 
+def no_network(url): raise OSError("no network in tests")
+reddit.get = no_network
+
 # posts(): no network when fetch is stubbed; missing when nothing is usable; used ids excluded
 with tempfile.TemporaryDirectory() as d:
     d = Path(d); (d / "state").mkdir(); (d / "state" / "used.json").write_text('["a1"]')
@@ -56,6 +59,34 @@ with tempfile.TemporaryDirectory() as d:
         assert port == "next" and [x["id"] for x in out["candidates"]] == ["c3"], out
     (d / "state" / "used.json").write_text('["a1", "b2", "c3"]')
     assert reddit.posts({}, {}, d, d / "state")[0] == "missing"
+
+# subreddits that Reddit and the archive both refuse are read through rss2json, as at most two combined feeds (it limits new feeds a day)
+with tempfile.TemporaryDirectory() as d:
+    d = Path(d); asked = []
+    subs10 = reddit.lane_cfg()["subreddits"]
+    item = lambda pid, sub, title: {"guid": f"t3_{pid}", "title": title, "link": f"https://www.reddit.com/r/{sub}/comments/{pid}/x/",
+                                    "content": "<!-- SC_OFF --><div><p>" + "word " * 200 + "</p></div><!-- SC_ON --> submitted by /u/someone [link]"}
+    def fake_get(url):
+        asked.append(url)
+        return json.dumps({"status": "ok", "items": [item(f"r{len(asked)}", "AITAH", "Tom &amp; me"), item(f"s{len(asked)}", "ProRevenge", "Two")]})
+    real_get, real_fetch_sub, reddit.get = reddit.get, reddit.fetch_sub, fake_get
+    reddit.fetch_sub = lambda sub, wait=True: []
+    port, out, _ = reddit.posts({}, {}, d, d)
+    assert port == "next" and sorted(c["id"] for c in out["candidates"]) == ["r1", "r2", "s1", "s2"], out
+    one = next(c for c in out["candidates"] if c["id"] == "r1")
+    assert (one["subreddit"], one["title"], one["url"]) == ("AITAH", "Tom & me", "https://www.reddit.com/r/AITAH/comments/r1/x/") and "submitted by" not in one["text"], one
+    assert len(asked) == 2 and all(u.startswith("https://api.rss2json.com/") for u in asked), asked
+    assert all(sum(s in u for u in asked) >= 1 for s in subs10), asked
+    # only the missing subreddits are asked for, and an outage there too is not an error
+    asked.clear(); reddit.fetch_sub = lambda sub, wait=True: [] if sub == "AITAH" else reddit.parse_feed(feed(entry("z" + sub[:3], "Fine")), sub)
+    reddit.posts({}, {}, d, d)
+    assert len(asked) == 1 and "AITAH" in asked[0] and "ProRevenge" not in asked[0], asked
+    reddit.fetch_sub = lambda sub, wait=True: []
+    def down(url): raise OSError("429")
+    reddit.get = down
+    with tempfile.TemporaryDirectory() as e:
+        assert reddit.posts({}, {}, Path(e), Path(e))[0] == "missing"
+    reddit.get, reddit.fetch_sub = real_get, real_fetch_sub
 
 # archive fallback maps the JSON fields to candidates
 js = {"data": [{"id": "z9", "title": "T", "selftext": "<b>x</b> " * 300, "score": 5, "num_comments": 2, "permalink": "/r/s/comments/z9/t/"}]}
@@ -299,7 +330,8 @@ with tempfile.TemporaryDirectory() as d:
     (d / "broll-archive.txt").unlink()
     calls.clear()
     reddit.ytdlp = lambda *a: (calls.append(a), (0, ""))[1]
-    reddit.cut_source = lambda src, lib, tag: 0  # every video downloads but yields no usable shot
+    real_cut = reddit.cut_source
+    reddit.cut_source = lambda src, lib, tag, uses=0: 0  # every video downloads but yields no usable shot
     try:
         reddit.top_up(d / "lib", 91, d, d, ["@x/shorts"])
     except SystemExit:
@@ -314,6 +346,23 @@ with tempfile.TemporaryDirectory() as d:
         pass
     got = [a[-1].rsplit("/", 1)[-1] for a in calls]
     assert got == [f"vid{i:08d}" for i in [4, 6, 7, 5, *range(8, 16)]], got
+    # a video used again gives other shots than the last time
+    uses = {}
+    reddit.ytdlp = lambda *a: (Path(str(a[a.index("-o") + 1]).replace("%(ext)s", "mp4")).write_bytes(b"x"), (0, ""))[1]
+    reddit.cut_source = lambda src, lib, tag, n=0: uses.setdefault(tag, n)
+    (d / "broll-archive.txt").write_text("".join(f"vid{i:08d}\n" for i in [6, 6, 5, *range(7, 100), *range(4)]))
+    try:
+        reddit.top_up(d / "lib", 24, d, d, ["@x/shorts"])
+    except SystemExit:
+        pass
+    assert (uses["vid00000004"], uses["vid00000006"], uses["vid00000005"]) == (0, 2, 1), uses
+    starts = []
+    real_sh, real_text, reddit.segment_has_text = reddit.sh, reddit.segment_has_text, lambda seg: False
+    reddit.sh = lambda *a: (0, "40.0") if a[0] == "ffprobe" else (starts.append(a[a.index("-ss") + 1]), (0, ""))[1]
+    for n in (0, 1, 2):
+        assert real_cut(d / "a.mp4", d / "lib", "vid00000001", n) == 4
+    reddit.sh, reddit.segment_has_text = real_sh, real_text
+    assert len(set(starts[:8])) == 8 and max(map(float, starts)) + 3.2 <= 40, starts
 # every yt-dlp call goes through ytdlp.run, which adds the cookies and takes a fresh address when YouTube blocks this one
 class _R:
     returncode, stdout, stderr = 1, "out ", "ERROR: HTTP Error 429"
