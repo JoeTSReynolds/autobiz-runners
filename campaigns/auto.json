@@ -387,7 +387,7 @@
     "id": "prospering-fortnite",
     "url": "https://contentrewards.com/c/campaigns/5dd14cc9-fb9f-4e96-8927-110e90f9e6ad",
     "channel": "gaming",
-    "active": true,
+    "active": false,
     "brief": "MINIMUM 2% ENGAGEMENT RATE FOR APPROVAL \n* Use Prospering’s Content Drive to find and download footage.\n* You are also encouraged to create your own edits from Prospering’s YouTube videos and livestreams.\n* Instagram: Must tag/mention @prosperingfn in every post.\n* YouTube Shorts: Must tag/mention @TimeToProsperTv in every post.\n* TikTok: Must tag/mention @jprospering in every post.\n* Focus on entertaining Fortnite gameplay, funny moments, reactions, highlights and exciting plays.\n* Create engaging vertical videos suitable for TikTok, Instagram Reels and YouTube Shorts.\n* Use a strong hook in the first 1–2 seconds.\n* Keep clips engaging and avoid unnecessary introductions or dead space.\n* Post your clips on TikTok, Instagram Reels and YouTube Shorts.\n* Tag Prospering’s official account on every platform.\n* Make sure your account has at least 40% Tier 1 audience (USA, UK, Canada and Australia).\n* CPM is $1 per 1,000 qualified views.\n* Maximum payout is $250 per individual video.\n* Only qualified views count towards earnings.\n* Keep all posts public and do not delete or private your clips during the campaign.\n* Do not use fake views, bots or engagement manipulation.\n* Follow each platform’s community guidelines.\n* Only submit content featuring Prospering.",
     "requirements": "Active Fortnite fans and gaming content creators. Experienced TikTok, Instagram Reels and YouTube Shorts clippers. Creators who understand viral gaming content and short-form editing. Able to create engaging clips from gameplay, livestreams and YouTube videos. Creators with at least 40% Tier 1 audience. Consistent posters who can produce high-quality content.",
     "checklist": "",
@@ -497,6 +497,90 @@
         "url": "https://www.twitch.tv/videos/2962112970",
         "title": "$10,000 TimTheTatMan Gaming Campaign",
         "channel": "",
+        "duration": 0
+      }
+    ],
+    "needsSourceInfo": true,
+    "noEssay": true
+  },
+  {
+    "id": "alvaro-gellings-founder-journey-clips",
+    "url": "https://contentrewards.com/c/campaigns/8b128705-3120-4e59-b8bb-03f21ed87567",
+    "channel": "podcast",
+    "active": true,
+    "brief": "Create 15–60 second vertical (9:16) clips from either of the two linked videos. You may use footage and B-roll from both.\nLead with a strong hook in the first second and make each clip a clear, standalone founder-journey story or insight.\nAdd accurate, readable English subtitles and keep Alvaro’s words and meaning intact.\nUse the original voice; no AI voiceovers, invented claims or misleading edits.\nDo not use unrelated third-party footage or split-screen content. Use only music you have rights to use.\nTag Alvaro in the caption: @alvaro.gellings on Instagram, @alvarogellings on YouTube. On TikTok, write “Alvaro Gellings” in the caption. Follow applicable platform and disclosure rules.\nNew clips only: post after joining this campaign and submit right away. No old uploads, no re-uploads of other people’s clips, no identical edit on more than one account.\nCaptions and on-screen text must reflect what Alvaro actually says. No rage-bait or misleading hooks.\nDo not mention a company valuation in the hook, on-screen text, title or caption (for example “$100M company”).\nReal views only. Bought, botted or incentivised views or engagement lead to rejection and a permanent ban.\nKeep the clip public for at least 30 days after payout.\nMaximum 20 submissions per creator in total. Every platform link counts as one submission.\n\nYou can post the same clip on several platforms, but each link uses one of your 20 submissions. Example: 1 clip on TikTok, Instagram and YouTube = 3 submissions.",
+    "requirements": "Clippers and editors who can turn founder and business footage into engaging, accurate short-form videos with strong hooks and readable English captions.",
+    "checklist": "",
+    "featured": "Alvaro Gellings",
+    "disclosure": "#ad @alvaro.gellings @alvarogellings",
+    "rates": {
+      "tiktok": {
+        "rate": 1.5,
+        "minPayout": 2,
+        "maxPayout": 150
+      },
+      "instagram": {
+        "rate": 1.5,
+        "minPayout": 2,
+        "maxPayout": 150
+      },
+      "youtube": {
+        "rate": 1.5,
+        "minPayout": 2,
+        "maxPayout": 150
+      }
+    },
+    "sources": [
+      {
+        "id": "IL_w75dp3mI",
+        "url": "https://www.youtube.com/watch?v=IL_w75dp3mI",
+        "title": "How We Ran Black Friday (Full Breakdown)",
+        "channel": "Alvaro Gellings",
+        "duration": 0
+      },
+      {
+        "id": "MHCFd3vqNNQ",
+        "url": "https://www.youtube.com/watch?v=MHCFd3vqNNQ&pp=ygVDQWx2YXJvIEdlbGxpbmdzIEkgZmxldyB0byBDaGluYSB0byBsZWFybiBob3cgdG8gc2NhbGUgdG8gJDEgYmlsbGlvbg%3D%3D",
+        "title": "I flew to China to learn how to scale to $1Billion",
+        "channel": "Alvaro Gellings",
+        "duration": 0
+      }
+    ],
+    "needsSourceInfo": true
+  },
+  {
+    "id": "8-500-hamzah-clipping-campaign",
+    "url": "https://contentrewards.com/c/campaigns/4f0a64cd-3751-45cd-bb68-5e6fa74b07d6",
+    "channel": "gaming",
+    "active": true,
+    "brief": "Caption must include #Hamzah",
+    "requirements": "",
+    "checklist": "",
+    "featured": "Hamzah",
+    "disclosure": "#ad #Hamzah",
+    "rates": {
+      "tiktok": {
+        "rate": 1,
+        "minPayout": 10,
+        "maxPayout": 500
+      },
+      "instagram": {
+        "rate": 1,
+        "minPayout": 10,
+        "maxPayout": 500
+      },
+      "youtube": {
+        "rate": 1,
+        "minPayout": 10,
+        "maxPayout": 500
+      }
+    },
+    "sources": [
+      {
+        "id": "yt-hamzahsaadah",
+        "url": "https://www.youtube.com/@hamzahsaadah",
+        "title": "$8,500 Hamzah Clipping Campaign",
+        "channel": "hamzahsaadah",
         "duration": 0
       }
     ],
